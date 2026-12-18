@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installe Claude OS et les outils choisis sur une VM Ubuntu 22.04/24.04 ou Debian 12.
+# Installe Claude OS et les outils choisis sur Ubuntu 22.04/24.04, Debian 12 ou Kali Linux.
 #
 #   ./install.sh                  menu : liste les modules
 #   ./install.sh claude-os        un module
@@ -23,7 +23,10 @@ a()     { command -v "$1" >/dev/null 2>&1; }
 secret(){ openssl rand -hex "${1:-32}"; }
 
 [ "$(id -u)" -ne 0 ] || stop "lance ce script avec ton utilisateur normal, pas en root (il utilise sudo)."
-a apt-get || stop "ce script vise Ubuntu ou Debian (apt-get introuvable)."
+a apt-get || stop "ce script vise Ubuntu, Debian ou Kali (apt-get introuvable)."
+DISTRO="$(. /etc/os-release 2>/dev/null && echo "${ID:-}")"
+kali() { [ "$DISTRO" = kali ]; }
+bureau() { [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; }
 
 docker_cmd() { if docker info >/dev/null 2>&1; then docker "$@"; else sudo docker "$@"; fi; }
 pile()       { a docker || stop "installe d'abord le module docker."
@@ -34,9 +37,12 @@ m_base() {
   bleu "Base : paquets, pare-feu, mises à jour automatiques"
   sudo apt-get update -qq
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-    ca-certificates curl git openssl ufw unattended-upgrades python3 python3-venv python3-pip jq >/dev/null
+    ca-certificates curl git gnupg openssl ufw unattended-upgrades python3 python3-venv python3-pip jq >/dev/null
   sudo dpkg-reconfigure -f noninteractive unattended-upgrades >/dev/null 2>&1 || true
-  if ! sudo ufw status | grep -q "Status: active"; then
+  if kali; then
+    info "Kali : pare-feu laissé tel quel (ufw bloquerait tes écoutes de tests). Les interfaces du kit"
+    info "n'écoutent que sur 127.0.0.1 : elles ne sont pas joignables depuis le réseau."
+  elif ! sudo ufw status | grep -q "Status: active"; then
     sudo ufw default deny incoming >/dev/null
     sudo ufw default allow outgoing >/dev/null
     sudo ufw allow OpenSSH >/dev/null
@@ -53,6 +59,15 @@ m_docker() {
   bleu "Docker Engine + Compose"
   if a docker && docker compose version >/dev/null 2>&1; then
     info "Déjà installé : $(docker --version)"
+  elif kali; then
+    # get.docker.com refuse Kali : on prend le dépôt Docker pour Debian (méthode de la doc Kali).
+    sudo install -m 0755 -d /etc/apt/keyrings
+    curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian bookworm stable" \
+      | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
+    sudo apt-get update -qq
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-compose-plugin >/dev/null
+    sudo systemctl enable --now docker >/dev/null 2>&1
   else
     curl -fsSL https://get.docker.com -o /tmp/get-docker.sh
     sudo sh /tmp/get-docker.sh
@@ -202,11 +217,29 @@ m_minimind() {
 # ---------------------------------------------------------------- ignorés
 m_localsend() {
   bleu "LocalSend"
+  if kali && bureau; then
+    local arch url
+    case "$(dpkg --print-architecture)" in amd64) arch=x86-64 ;; arm64) arch=arm-64 ;; *) arch=none ;; esac
+    url="$(curl -fsSL https://api.github.com/repos/localsend/localsend/releases/latest \
+      | jq -r --arg a "linux-$arch.deb" '.assets[] | select(.name | endswith($a)) | .browser_download_url' | head -1)"
+    [ -n "$url" ] || { alerte "Paquet LocalSend introuvable pour ton processeur : voir localsend.org"; return; }
+    curl -fsSL "$url" -o /tmp/localsend.deb
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq /tmp/localsend.deb >/dev/null
+    rm -f /tmp/localsend.deb
+    info "LocalSend installé (menu des applications). Il doit être ouvert sur les deux appareils."
+    return
+  fi
   alerte "LocalSend est une appli de bureau (envoi de fichiers sur le réseau local) : elle n'a pas"
   alerte "d'intérêt sur une VM sans écran. Installe-la sur ton ordinateur et ton téléphone : localsend.org"
 }
 m_scrcpy() {
   bleu "scrcpy"
+  if kali && bureau; then
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq scrcpy adb >/dev/null
+    info "Active le débogage USB sur le téléphone, branche-le, puis tape « scrcpy »."
+    info "Kali en VM : passe le téléphone USB à la VM (menu Périphériques > USB de VirtualBox/VMware)."
+    return
+  fi
   alerte "scrcpy affiche et pilote un téléphone Android branché en USB : il lui faut un écran et le"
   alerte "téléphone. Installe-le sur ton ordinateur (Windows : winget install Genymobile.scrcpy)."
 }
@@ -214,7 +247,9 @@ m_scrcpy() {
 # ---------------------------------------------------------------- récap
 recap() {
   local ip; ip="$(hostname -I 2>/dev/null | awk '{print $1}')"
-  bleu "Terminé. Accès depuis TON ordinateur (tunnel SSH) :"
+  bleu "Terminé."
+  info "Sur cette machine même (Kali avec bureau, par exemple) : ouvre directement les adresses ci-dessous."
+  info "Depuis un autre ordinateur, ouvre d'abord un tunnel SSH :"
   info "ssh -L $DASH_PORT:127.0.0.1:$DASH_PORT -L 3552:127.0.0.1:3552 -L 3000:127.0.0.1:3000 -L 8787:127.0.0.1:8787 $USER@${ip:-IP_DE_LA_VM}"
   info "puis ouvre :"
   [ -f "$OS_HOME/data/env" ] && info "  Claude OS   http://localhost:$DASH_PORT/?token=$(grep ^CLAUDE_OS_TOKEN= "$OS_HOME/data/env" | cut -d= -f2)"
@@ -227,6 +262,7 @@ usage() {
   cat <<EOF
 Modules : base docker claude claude-os arcane mailflare artex minimind localsend scrcpy
           tout = base docker claude claude-os arcane mailflare artex
+          kali = tout + localsend + scrcpy (Kali avec bureau)
 Exemple : ./install.sh tout   puis, si tu veux : ./install.sh minimind
 EOF
 }
@@ -236,6 +272,7 @@ mods=()
 for m in "$@"; do
   case "$m" in
     tout|all) mods+=(base docker claude claude-os arcane mailflare artex) ;;
+    kali) mods+=(base docker claude claude-os arcane mailflare artex localsend scrcpy) ;;
     base|docker|claude|claude-os|arcane|mailflare|artex|minimind|localsend|scrcpy) mods+=("$m") ;;
     *) usage; stop "module inconnu : $m" ;;
   esac

@@ -1,6 +1,14 @@
-# Kit VM : Claude OS et outils auto-hébergés
+# Kit Claude OS : Windows, Kali et VM Linux
 
-Ce dossier installe sur une VM Ubuntu ou Debian :
+Trois façons d'installer, selon la machine :
+
+| Machine | Comment | Section |
+| --- | --- | --- |
+| **PC Windows 10/11** | double-clic sur `windows\Installer-Claude-OS.cmd` → appli « Claude OS » | [Windows](#windows) |
+| **Kali Linux** | `./install.sh kali` | [Kali](#kali) |
+| **VM Ubuntu / Debian** | `./install.sh tout` | sections 1 à 5 |
+
+Le kit installe :
 
 | Module | Ce que c'est | Accès |
 | --- | --- | --- |
@@ -10,10 +18,53 @@ Ce dossier installe sur une VM Ubuntu ou Debian :
 | `artex` | IA qui teste la sécurité de **tes propres** applis | `http://localhost:8787` |
 | `minimind` | Petit modèle de langue à faire tourner ou entraîner | terminal |
 
-LocalSend et scrcpy ne sont pas installés : ce sont des applis de bureau (écran, USB, réseau
-local) qui n'ont pas d'intérêt sur une VM. Installe-les sur ton ordinateur.
+LocalSend et scrcpy sont des applis de bureau (écran, USB, réseau local) : elles s'installent
+sous Windows et sur Kali avec bureau, pas sur une VM serveur.
 
-## 1. La VM
+## Windows
+
+1. Télécharge le kit : sur GitHub, branche `claude/nice-pascal-mlsjh3`, bouton **Code →
+   Download ZIP**, puis extrais le ZIP.
+2. Ouvre `vm\windows` et double-clique sur **`Installer-Claude-OS.cmd`**. Si Windows affiche
+   « Windows a protégé votre ordinateur », clique sur « Informations complémentaires » puis
+   « Exécuter quand même ».
+3. Choisis dans le menu (par exemple `1 2 3` pour Claude OS, LocalSend et scrcpy). Windows te
+   demandera d'autoriser chaque installation.
+4. Ouvre un terminal, tape `claude`, puis `/login` (une seule fois).
+5. Ouvre l'appli **Claude OS** depuis le bureau ou le menu Démarrer : le tableau de bord s'ouvre
+   dans sa propre fenêtre.
+
+Ce que fait l'installateur : il installe Git, Python et Claude Code avec winget, copie le coffre
+dans `C:\Users\<toi>\claude-os\vault`, crée le raccourci et trois tâches planifiées
+(serveur à l'ouverture de session, brief à 7 h 30, nettoyage le dimanche à 22 h, si le PC est
+allumé). Rien n'est ouvert sur le réseau : le serveur n'écoute que sur ton PC.
+
+Modules Docker (Arcane, Mailflare, ARTEX) : installe d'abord `4` (Docker Desktop), redémarre si
+demandé, ouvre Docker Desktop une fois, puis relance l'installateur avec `5`, `6` ou `7`.
+ARTEX utilise le fichier `docker-compose.desktop.yml` de son dépôt, nécessaire sous Docker Desktop.
+Mailflare sur un PC à la maison sert à essayer : les fournisseurs d'accès bloquent la réception
+de courrier.
+
+Pour retirer l'appli : relance l'installateur et choisis `D` (ton coffre est gardé).
+
+## Kali
+
+```bash
+git clone -b claude/nice-pascal-mlsjh3 https://github.com/Bryant-Ouaogninlin/bryant-ouaogninlin.github.io.git kineo
+cd kineo/vm
+./install.sh kali
+```
+
+Différences avec Ubuntu :
+- Docker vient du dépôt officiel Docker pour Debian (l'installateur automatique de Docker
+  refuse Kali), comme le recommande la documentation de Kali.
+- Le pare-feu n'est pas activé : il bloquerait les écoutes dont tu as besoin pour tes tests.
+  Les interfaces du kit n'écoutent de toute façon que sur 127.0.0.1.
+- Avec un bureau, LocalSend et scrcpy sont installés. Si Kali tourne dans une VM, passe le
+  téléphone USB à la VM pour scrcpy.
+- Si tu es directement sur Kali, pas besoin de tunnel : ouvre `http://localhost:7777/?token=…`.
+
+## 1. La VM (Ubuntu / Debian)
 
 - Ubuntu 24.04 ou 22.04 (Debian 12 marche aussi), accès SSH avec un utilisateur qui a `sudo`.
 - Pour `claude-os` + `arcane` + `mailflare` : 2 vCPU, 4 Go de RAM, 40 Go de disque.

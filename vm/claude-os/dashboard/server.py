@@ -27,12 +27,31 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
+WINDOWS = os.name == "nt"
+
+
+def load_env_file():
+    """Sous Windows, les tâches planifiées et le raccourci ne passent pas de variables :
+    on lit data/env (écrit par l'installateur). Sous Linux, systemd et cron s'en chargent."""
+    path = Path(os.environ.get("CLAUDE_OS_DATA", Path.home() / "claude-os" / "data")).expanduser() / "env"
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip())
+
+
+if WINDOWS:
+    load_env_file()
 VAULT = Path(os.environ.get("CLAUDE_OS_VAULT", Path.home() / "claude-os" / "vault")).expanduser()
 DATA = Path(os.environ.get("CLAUDE_OS_DATA", Path.home() / "claude-os" / "data")).expanduser()
 HOST = os.environ.get("CLAUDE_OS_HOST", "127.0.0.1")
 PORT = int(os.environ.get("CLAUDE_OS_PORT", "7777"))
 TOKEN = os.environ.get("CLAUDE_OS_TOKEN", "")
-CLAUDE = os.environ.get("CLAUDE_BIN") or shutil.which("claude") or str(Path.home() / ".local/bin/claude")
+CLAUDE = (os.environ.get("CLAUDE_BIN") or shutil.which("claude")
+          or str(Path.home() / ".local" / "bin" / ("claude.exe" if WINDOWS else "claude")))
 RUN_TIMEOUT = int(os.environ.get("CLAUDE_OS_TIMEOUT", "1200"))
 # Outils autorisés pour les lancements sans surveillance : lecture, écriture, web, et seulement
 # mkdir/mv/ls dans le terminal (pour ranger raw/). Toute autre commande est refusée.
@@ -92,8 +111,10 @@ def execute(run_id, title, prompt, skill_id=None):
            "--permission-mode", "acceptEdits",
            "--allowedTools", *[t.strip() for t in ALLOWED_TOOLS.split(",") if t.strip()]]
     try:
+        extra = {"encoding": "utf-8", "errors": "replace",
+                 "creationflags": subprocess.CREATE_NO_WINDOW} if WINDOWS else {}
         proc = subprocess.run(cmd, cwd=VAULT, capture_output=True, text=True,
-                              timeout=RUN_TIMEOUT, stdin=subprocess.DEVNULL)
+                              timeout=RUN_TIMEOUT, stdin=subprocess.DEVNULL, **extra)
         text = proc.stdout.strip() or proc.stderr.strip()
         status = "ok" if proc.returncode == 0 else "erreur"
     except subprocess.TimeoutExpired:
@@ -261,10 +282,12 @@ def main():
             sys.exit("occupé")
         status, text = execute(uuid.uuid4().hex[:10], load_skills_title(sys.argv[2]),
                                skill_prompt(sys.argv[2]), sys.argv[2])
-        print(text)
+        if sys.stdout:  # pythonw (tâches planifiées Windows) n'a pas de sortie
+            print(text)
         sys.exit(0 if status == "ok" else 1)
     VAULT.mkdir(parents=True, exist_ok=True)
-    print(f"Claude OS : http://{HOST}:{PORT}  (coffre : {VAULT})", flush=True)
+    if sys.stdout:
+        print(f"Claude OS : http://{HOST}:{PORT}  (coffre : {VAULT})", flush=True)
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
 
 
