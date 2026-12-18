@@ -37,7 +37,7 @@ m_base() {
   bleu "Base : paquets, pare-feu, mises à jour automatiques"
   sudo apt-get update -qq
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-    ca-certificates curl git gnupg openssl ufw unattended-upgrades python3 python3-venv python3-pip jq >/dev/null
+    ca-certificates curl git openssl ufw unattended-upgrades python3 python3-venv python3-pip jq >/dev/null
   sudo dpkg-reconfigure -f noninteractive unattended-upgrades >/dev/null 2>&1 || true
   if kali; then
     info "Kali : pare-feu laissé tel quel (ufw bloquerait tes écoutes de tests). Les interfaces du kit"
@@ -61,6 +61,7 @@ m_docker() {
     info "Déjà installé : $(docker --version)"
   elif kali; then
     # get.docker.com refuse Kali : on prend le dépôt Docker pour Debian (méthode de la doc Kali).
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gnupg >/dev/null
     sudo install -m 0755 -d /etc/apt/keyrings
     curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
     echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian bookworm stable" \
@@ -247,9 +248,13 @@ m_scrcpy() {
 # ---------------------------------------------------------------- récap
 recap() {
   local ip; ip="$(hostname -I 2>/dev/null | awk '{print $1}')"
-  bleu "Terminé."
-  info "Sur cette machine même (Kali avec bureau, par exemple) : ouvre directement les adresses ci-dessous."
-  info "Depuis un autre ordinateur, ouvre d'abord un tunnel SSH :"
+  if kali; then
+    bleu "Terminé."
+    info "Sur cette machine même : ouvre directement les adresses ci-dessous."
+    info "Depuis un autre ordinateur, ouvre d'abord un tunnel SSH :"
+  else
+    bleu "Terminé. Accès depuis TON ordinateur (tunnel SSH) :"
+  fi
   info "ssh -L $DASH_PORT:127.0.0.1:$DASH_PORT -L 3552:127.0.0.1:3552 -L 3000:127.0.0.1:3000 -L 8787:127.0.0.1:8787 $USER@${ip:-IP_DE_LA_VM}"
   info "puis ouvre :"
   [ -f "$OS_HOME/data/env" ] && info "  Claude OS   http://localhost:$DASH_PORT/?token=$(grep ^CLAUDE_OS_TOKEN= "$OS_HOME/data/env" | cut -d= -f2)"
