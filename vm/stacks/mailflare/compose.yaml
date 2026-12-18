@@ -1,0 +1,17 @@
+# Mailflare : mail, agenda et drive auto-hébergés (dépôt coworkinc/mailflare, image préconstruite).
+# L'interface web n'écoute que sur la VM (127.0.0.1:3000) : mets un reverse proxy HTTPS devant
+# avant de l'ouvrir au public. Le port 25 reçoit le courrier de ton domaine (enregistrement MX).
+services:
+  mailflare:
+    image: ghcr.io/coworkinc/mailflare:latest
+    container_name: mailflare
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+      - "25:25"
+    env_file: .env.docker
+    volumes:
+      - mailflare-data:/data
+
+volumes:
+  mailflare-data:

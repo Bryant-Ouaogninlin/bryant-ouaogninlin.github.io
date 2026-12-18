@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude OS</title>
+<style>
+:root{
+  --bg:#12100e;--panel:#1b1815;--line:#2c2723;--ink:#efe7df;--mute:#9a8f86;--dim:#6d645d;
+  --acc:#e07a4f;--acc-soft:rgba(224,122,79,.14);--ok:#8fbf7f;--err:#e2645a;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--mono)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 24px 48px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1{margin:0;font-size:30px;letter-spacing:.08em;font-weight:700}
+h1 b{color:var(--acc)}
+.meta{color:var(--dim);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);padding:5px 12px;border-radius:4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.pill.busy i{background:var(--acc);animation:p 1s infinite alternate}
+.pill.off i{background:var(--err)}
+@keyframes p{to{opacity:.25}}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.main{grid-template-columns:minmax(0,1fr) minmax(0,340px);margin-top:14px}
+@media(max-width:900px){.g3,.main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.lbl{display:flex;justify-content:space-between;color:var(--mute);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.lbl.acc{color:var(--acc)}
+.big{font-size:22px;font-weight:600}
+.big small{color:var(--dim);font-size:12px;font-weight:400}
+.bar{height:8px;margin:10px 0 8px;background:repeating-linear-gradient(90deg,#2a2521 0 3px,transparent 3px 5px)}
+.bar span{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--acc) 0 3px,transparent 3px 5px)}
+.sub{color:var(--dim);font-size:11px}
+textarea{width:100%;min-height:96px;resize:vertical;background:#15120f;border:1px solid var(--line);color:var(--ink);font:13px/1.5 var(--mono);padding:12px;border-radius:4px}
+textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:10px;margin-top:10px}
+button{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:4px;border:1px solid var(--line);background:#221e1a;color:var(--ink);padding:10px 14px}
+button:hover{border-color:var(--acc)}
+button.primary{flex:1;background:var(--acc-soft);border-color:var(--acc);color:#ffd9c7}
+button:disabled{opacity:.45;cursor:not-allowed}
+.ready{font-size:22px;font-weight:700;letter-spacing:.06em;margin:4px 0 2px}
+.ready b{color:var(--acc)}
+.domain{margin-top:18px}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.skill{text-align:left;text-transform:none;letter-spacing:0;font-size:13px;padding:10px 12px}
+.skill small{display:block;color:var(--dim);font-size:10.5px;margin-top:2px}
+pre{white-space:pre-wrap;word-break:break-word;background:#15120f;border:1px solid var(--line);border-radius:4px;padding:12px;margin:12px 0 0;max-height:420px;overflow:auto;font:12.5px/1.55 var(--mono)}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:12px;align-items:baseline}
+ul.list li:first-child{border-top:0}
+ul.list li>span{min-width:0}
+.main>*{min-width:0}
+.t{color:var(--dim)}
+.st{font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.st.ok{color:var(--ok)}.st.erreur{color:var(--err)}.st.running{color:var(--acc)}
+.path{color:var(--dim);font-size:10.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+svg text{fill:var(--dim);font:10px var(--mono)}
+.err{color:var(--err);font-size:12px;margin-top:8px;min-height:1em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="meta" id="vault">coffre</div>
+      <h1>CLAUDE<b>·</b>OS</h1>
+    </div>
+    <span class="pill" id="status"><i></i><span>connexion…</span></span>
+  </header>
+
+  <section class="grid g3">
+    <div class="card">
+      <div class="lbl"><span>Fenêtre 5 h</span><span id="h5s"></span></div>
+      <div class="big" id="h5">—</div>
+      <div class="bar"><span id="h5b" style="width:0"></span></div>
+      <div class="sub">jetons traités par Claude Code (hors cache)</div>
+    </div>
+    <div class="card">
+      <div class="lbl"><span>7 derniers jours</span><span id="d7s"></span></div>
+      <div class="big" id="d7">—</div>
+      <div class="bar"><span id="d7b" style="width:0"></span></div>
+      <div class="sub">plafond indicatif : data/config.json</div>
+    </div>
+    <div class="card">
+      <div class="lbl"><span>Lancements · 7 jours</span><span id="tot"></span></div>
+      <svg id="chart" viewBox="0 0 280 74" width="100%" height="74" role="img" aria-label="Lancements par jour"></svg>
+    </div>
+  </section>
+
+  <section class="grid main">
+    <div class="card">
+      <div class="lbl acc"><span>Prêt</span></div>
+      <div class="ready">LANCE UNE <b>SKILL</b> POUR COMMENCER</div>
+      <div class="sub">clique une skill · complète le modèle si besoin · lance — ou écris ton propre prompt</div>
+      <div style="margin-top:14px">
+        <label class="lbl" for="prompt"><span>Prompt</span><span id="sel"></span></label>
+        <textarea id="prompt" placeholder="Écris un prompt, ou choisis une skill plus bas pour charger son modèle…"></textarea>
+        <div class="row">
+          <button class="primary" id="run">Lancer →</button>
+          <button id="clear">Effacer</button>
+        </div>
+        <div class="err" id="err" role="alert"></div>
+        <pre id="out" hidden></pre>
+      </div>
+      <div id="domains"></div>
+    </div>
+
+    <div class="grid" style="align-content:start">
+      <div class="card">
+        <div class="lbl acc"><span>Derniers lancements</span></div>
+        <ul class="list" id="runs"><li><span></span><span class="t">aucun pour l'instant</span><span></span></li></ul>
+      </div>
+      <div class="card">
+        <div class="lbl acc"><span>Pouls du coffre</span></div>
+        <ul class="list" id="pulse"></ul>
+      </div>
+      <div class="card">
+        <div class="lbl acc"><span>Planifié</span></div>
+        <ul class="list" id="planned"></ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const token = new URLSearchParams(location.search).get("token") || localStorage.getItem("cosToken") || "";
+if (token) localStorage.setItem("cosToken", token);
+const headers = token ? {"X-Claude-OS-Token": token} : {};
+let selected = null, polling = null;
+
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+" M" : n >= 1e3 ? (n/1e3).toFixed(1)+" k" : String(n);
+const hhmm = iso => iso ? iso.slice(11,16) : "";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function meter(key, u){
+  $(key).innerHTML = fmt(u.tokens) + (u.cap ? ` <small>/ ${fmt(u.cap)}</small>` : "");
+  $(key+"s").textContent = u.sessions + " session" + (u.sessions > 1 ? "s" : "");
+  $(key+"b").style.width = u.cap ? Math.min(100, u.tokens/u.cap*100)+"%" : (u.tokens ? "100%" : "0");
+}
+
+function chart(days){
+  const max = Math.max(1, ...days.map(d => d.count)), w = 280/7;
+  $("chart").innerHTML = days.map((d,i) => {
+    const h = d.count/max*52, x = i*w+8;
+    const day = new Date(d.day+"T12:00").toLocaleDateString("fr-FR",{weekday:"short"}).slice(0,3);
+    return `<rect x="${x}" y="${58-h}" width="${w-16}" height="${Math.max(h,1.5)}" fill="${d.count?'#e07a4f':'#2c2723'}"><title>${d.day} : ${d.count}</title></rect>
+            <text x="${x+(w-16)/2}" y="72" text-anchor="middle">${day}</text>`;
+  }).join("");
+}
+
+function renderSkills(skills){
+  const byDomain = {};
+  skills.forEach(s => (byDomain[s.domaine] ||= []).push(s));
+  $("domains").innerHTML = Object.entries(byDomain).map(([d, list]) =>
+    `<div class="domain"><div class="lbl acc"><span>${esc(d)}</span></div><div class="skills">` +
+    list.map(s => `<button class="skill" data-id="${esc(s.id)}">${esc(s.titre)}<small>${s.modele ? "modèle à compléter" : "lancement direct"}</small></button>`).join("") +
+    `</div></div>`).join("");
+  document.querySelectorAll(".skill").forEach(b => b.onclick = () => {
+    const s = skills.find(x => x.id === b.dataset.id);
+    selected = s.id; $("sel").textContent = s.titre; $("prompt").value = s.prompt; $("prompt").focus();
+    if (s.modele) { const i = s.prompt.indexOf("["); if (i >= 0) $("prompt").setSelectionRange(i, s.prompt.indexOf("]", i)+1); }
+  });
+  $("planned").innerHTML = skills.filter(s => s.planifie).map(s =>
+    `<li><span class="t">auto</span><span>${esc(s.titre)}</span><span class="t">${esc(s.planifie)}</span></li>`).join("") ||
+    `<li><span></span><span class="t">rien de planifié</span><span></span></li>`;
+}
+
+async function refresh(first){
+  try {
+    const r = await fetch("/api/state", {headers});
+    if (r.status === 401) { setStatus("off", "jeton requis : ajoute ?token=… à l'adresse"); return; }
+    const s = await r.json();
+    $("vault").textContent = "coffre · " + s.vault;
+    meter("h5", s.usage.h5); meter("d7", s.usage.d7); chart(s.perDay);
+    $("tot").textContent = s.totalRuns + " au total";
+    if (first) renderSkills(s.skills);
+    $("runs").innerHTML = s.runs.length ? s.runs.map(r =>
+      `<li><span class="t">${hhmm(r.started)}</span><span>${esc(r.title)}<span class="path">${esc(r.output||"")}</span></span><span class="st ${r.status}">${r.status === "running" ? "en cours" : r.status}</span></li>`).join("")
+      : `<li><span></span><span class="t">aucun pour l'instant</span><span></span></li>`;
+    $("pulse").innerHTML = s.pulse.map(p =>
+      `<li><span class="t">${hhmm(p.modified)}</span><span class="path" style="color:var(--ink)">${esc(p.path)}</span><span class="t">${p.modified.slice(5,10)}</span></li>`).join("");
+    if (!s.claude) setStatus("off", "claude introuvable");
+    else setStatus(s.busy ? "busy" : "", s.busy ? "en cours" : "au repos");
+    $("run").disabled = s.busy;
+  } catch (e) { setStatus("off", "serveur injoignable"); }
+}
+
+function setStatus(cls, text){ $("status").className = "pill " + cls; $("status").lastElementChild.textContent = text; }
+
+$("run").onclick = async () => {
+  $("err").textContent = "";
+  const prompt = $("prompt").value.trim();
+  if (/\[[A-ZÉ \/a-z]+\]/.test(prompt)) { $("err").textContent = "Complète d'abord les champs entre crochets."; return; }
+  const r = await fetch("/api/run", {method:"POST", headers:{...headers,"Content-Type":"application/json"},
+    body: JSON.stringify({skill: selected, prompt})});
+  const j = await r.json();
+  if (!r.ok) { $("err").textContent = j.error; return; }
+  $("out").hidden = false; $("out").textContent = "Claude travaille… (cela peut prendre quelques minutes)";
+  refresh();
+  clearInterval(polling);
+  polling = setInterval(async () => {
+    const s = await (await fetch("/api/run/"+j.id, {headers})).json();
+    if (s.status !== "running") { clearInterval(polling); $("out").textContent = s.text || "(réponse vide)"; refresh(); }
+  }, 3000);
+};
+$("clear").onclick = () => { $("prompt").value = ""; selected = null; $("sel").textContent = ""; $("out").hidden = true; $("err").textContent = ""; };
+$("prompt").oninput = () => { if (!$("prompt").value) { selected = null; $("sel").textContent = ""; } };
+
+refresh(true); setInterval(refresh, 15000);
+</script>
+</body>
+</html>

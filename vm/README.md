@@ -1,0 +1,138 @@
+# Kit VM : Claude OS et outils auto-hébergés
+
+Ce dossier installe sur une VM Ubuntu ou Debian :
+
+| Module | Ce que c'est | Accès |
+| --- | --- | --- |
+| `claude-os` | Claude Code + un coffre mémoire (`raw/`, `wiki/`, `outputs/`) + 6 skills + un tableau de bord pour les lancer en un clic | `http://localhost:7777` |
+| `arcane` | Tableau de bord pour gérer les conteneurs Docker | `http://localhost:3552` |
+| `mailflare` | Mail sur ton domaine, agenda, drive | `http://localhost:3000/setup` |
+| `artex` | IA qui teste la sécurité de **tes propres** applis | `http://localhost:8787` |
+| `minimind` | Petit modèle de langue à faire tourner ou entraîner | terminal |
+
+LocalSend et scrcpy ne sont pas installés : ce sont des applis de bureau (écran, USB, réseau
+local) qui n'ont pas d'intérêt sur une VM. Installe-les sur ton ordinateur.
+
+## 1. La VM
+
+- Ubuntu 24.04 ou 22.04 (Debian 12 marche aussi), accès SSH avec un utilisateur qui a `sudo`.
+- Pour `claude-os` + `arcane` + `mailflare` : 2 vCPU, 4 Go de RAM, 40 Go de disque.
+- Avec `artex` : 4 vCPU, 8 Go de RAM, 60 Go.
+- `minimind` : pour discuter avec le modèle, un CPU suffit. Pour l'entraîner, il faut un GPU
+  NVIDIA (environ 2 h sur une RTX 3090).
+
+## 2. Installer
+
+Sur la VM :
+
+```bash
+git clone -b claude/nice-pascal-mlsjh3 https://github.com/Bryant-Ouaogninlin/bryant-ouaogninlin.github.io.git kineo
+cd kineo/vm
+./install.sh tout          # base, docker, claude, claude-os, arcane, mailflare, artex
+./install.sh minimind      # en option
+```
+
+Tu peux aussi installer module par module : `./install.sh base docker claude claude-os`.
+Le script peut être relancé : il ne refait pas ce qui est déjà en place et ne touche pas à
+ton coffre existant.
+
+Ensuite, une seule fois, connecte Claude Code à ton compte :
+
+```bash
+claude            # puis /login, et quitte avec /exit
+```
+
+Sans abonnement Pro ou Max, mets plutôt une clé d'API dans `~/claude-os/data/env`
+(`ANTHROPIC_API_KEY=…`) puis `sudo systemctl restart claude-os`.
+
+## 3. Ouvrir les tableaux de bord
+
+Rien n'est ouvert sur internet : le pare-feu ne laisse passer que SSH, et chaque interface
+n'écoute que sur la VM. Depuis **ton ordinateur**, ouvre un tunnel SSH (la commande exacte,
+avec l'adresse de ta VM, s'affiche à la fin de l'installation) :
+
+```bash
+ssh -L 7777:127.0.0.1:7777 -L 3552:127.0.0.1:3552 -L 3000:127.0.0.1:3000 -L 8787:127.0.0.1:8787 toi@IP_DE_LA_VM
+```
+
+Garde ce terminal ouvert, puis va sur `http://localhost:7777/?token=…` (le jeton est dans
+`~/claude-os/data/env`, ligne `CLAUDE_OS_TOKEN`, et la fin de l'installation l'affiche).
+
+## 4. Utiliser Claude OS
+
+- **Déposer** : mets tes notes, articles, comptes rendus dans `~/claude-os/vault/raw/`
+  (par `scp`, ou en les collant dans un fichier).
+- **Ranger** : bouton « Nettoyage du coffre ». Claude en fait des notes propres dans `wiki/`,
+  tient l'index à jour et range les fichiers traités dans `raw/_traite/`.
+- **Produire** : les skills écrivent dans `outputs/` (rapports, brouillons, proposition client).
+  Chaque lancement est aussi gardé dans `outputs/runs/`.
+- **Automatique** : le brief du matin tourne chaque jour à 7 h 30, le nettoyage le dimanche à
+  22 h (`crontab -l` pour voir, `crontab -e` pour changer).
+- **Lire le coffre dans Obsidian** : le coffre est un dossier Markdown. Synchronise-le avec ton
+  ordinateur (Syncthing, ou `git` : il est déjà initialisé) et ouvre-le comme coffre Obsidian.
+
+Les skills de départ :
+
+| Domaine | Skill | Rôle |
+| --- | --- | --- |
+| Mémoire | Nettoyage du coffre | `raw/` → `wiki/`, index, liens cassés |
+| Mémoire | État du wiki | Ce que le wiki sait, ce qui manque |
+| Productivité | Brief du matin | Note du jour avec 3 priorités |
+| Recherche | Recherche approfondie | Rapport sourcé + note de wiki |
+| Recherche | Veille GitHub | Dépôts tendance utiles à Kinéo |
+| Recherche | Question au wiki | Réponse appuyée sur tes notes |
+| Contenu | Brouillon de post | Instagram, TikTok ou LinkedIn |
+| Clients | Proposition client | Brief → proposition à compléter |
+
+**Ajouter une skill** : crée `~/claude-os/vault/.claude/skills/<nom>/SKILL.md` (copie une
+skill existante pour le format), puis ajoute une entrée dans
+`~/claude-os/dashboard/skills.json` et `sudo systemctl restart claude-os`. Complète aussi la
+section « Contexte » de `~/claude-os/vault/CLAUDE.md` : plus elle est précise, meilleurs sont
+les résultats.
+
+**Compteurs de jetons** : ils additionnent ce que Claude Code a consommé sur la VM (lu dans
+`~/.claude/projects`). Anthropic ne publie pas les plafonds exacts des abonnements : pour
+afficher une jauge, mets tes propres repères dans `~/claude-os/data/config.json`, par exemple
+`{"cap_h5": 5000000, "cap_d7": 60000000}`.
+
+**Ce que Claude peut faire lors d'un lancement en un clic** : lire et écrire dans le coffre,
+chercher sur le web, et seulement `mkdir`, `mv` et `ls` dans le terminal. Toute autre commande
+est refusée. Pour aller plus loin, utilise `claude` directement dans un terminal.
+
+## 5. Notes par outil
+
+**Arcane** : à la première visite, crée le compte administrateur. Le dossier `/opt/stacks`
+(où sont les autres outils) apparaît dans Arcane, tu peux les gérer de là.
+
+**Mailflare** : il lui faut ton domaine. Le premier passage télécharge
+`/opt/stacks/mailflare/.env.docker` et s'arrête. Remplis au minimum `APP_URL`,
+`MAIL_HOSTNAME` et `SMTP_URL` (ou une autre méthode d'envoi), puis :
+
+```bash
+cd /opt/stacks/mailflare && docker compose up -d
+```
+
+Pour recevoir du courrier : ouvre le port 25 (`sudo ufw allow 25/tcp`), vérifie que ton
+hébergeur ne le bloque pas, et crée les enregistrements MX, SPF et DMARC indiqués dans
+l'appli. Pour l'utiliser hors de la VM, mets un reverse proxy HTTPS devant (Caddy, par exemple)
+et `TRUST_PROXY=1`. Guide complet : `docs/deploy-docker.md` du dépôt coworkinc/mailflare.
+
+**ARTEX** : premier accès avec le jeton affiché par
+`cd /opt/stacks/artex && docker compose -f docker-compose.ghcr.yml logs artex | grep "Setup token"`.
+Ajoute ensuite une clé de modèle (Anthropic ou autre) dans ses réglages. **Ne le pointe que sur
+des systèmes qui t'appartiennent ou pour lesquels tu as une autorisation écrite.** Tester le
+site ou le serveur de quelqu'un d'autre sans accord est illégal.
+
+**MiniMind** : `cd ~/minimind && .venv/bin/python eval_llm.py --load_from ./minimind-3` pour
+discuter avec le modèle téléchargé. L'entraînement (`trainer/`) est décrit dans le README du
+dépôt jingyaogong/minimind ; prévois une VM avec GPU.
+
+## Mettre à jour
+
+```bash
+cd ~/kineo && git pull && cd vm && ./install.sh claude-os     # tableau de bord et nouvelles skills
+cd /opt/stacks/arcane && docker compose pull && docker compose up -d
+```
+
+Pour Mailflare et ARTEX, suis la section « mise à jour » de leur README : ARTEX demande parfois
+de fusionner son fichier compose avant de mettre l'image à jour.

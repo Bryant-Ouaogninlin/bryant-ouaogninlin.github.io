@@ -1,0 +1,56 @@
+[
+  {
+    "id": "nettoyage-coffre",
+    "titre": "Nettoyage du coffre",
+    "domaine": "Mémoire",
+    "planifie": "dimanche 22:00",
+    "prompt": "Utilise la skill nettoyage-coffre."
+  },
+  {
+    "id": "etat-wiki",
+    "titre": "État du wiki",
+    "domaine": "Mémoire",
+    "prompt": "Lis wiki/_master-index.md et dis-moi en 10 lignes maximum ce que contient le wiki, ce qui manque et ce qui attend dans raw/. Ne modifie aucun fichier."
+  },
+  {
+    "id": "brief-du-matin",
+    "titre": "Brief du matin",
+    "domaine": "Productivité",
+    "planifie": "chaque jour 07:30",
+    "prompt": "Utilise la skill brief-du-matin."
+  },
+  {
+    "id": "recherche-approfondie",
+    "titre": "Recherche approfondie",
+    "domaine": "Recherche",
+    "modele": true,
+    "prompt": "Utilise la skill recherche-approfondie sur ce sujet : [SUJET]"
+  },
+  {
+    "id": "veille-github",
+    "titre": "Veille GitHub",
+    "domaine": "Recherche",
+    "prompt": "Utilise la skill veille-github."
+  },
+  {
+    "id": "question-wiki",
+    "titre": "Question au wiki",
+    "domaine": "Recherche",
+    "modele": true,
+    "prompt": "Réponds à cette question en t'appuyant uniquement sur wiki/ (cite les notes utilisées) : [QUESTION]"
+  },
+  {
+    "id": "brouillon-contenu",
+    "titre": "Brouillon de post",
+    "domaine": "Contenu",
+    "modele": true,
+    "prompt": "Utilise la skill brouillon-contenu. Sujet : [SUJET]. Réseau : [Instagram / TikTok / LinkedIn]"
+  },
+  {
+    "id": "proposition-client",
+    "titre": "Proposition client",
+    "domaine": "Clients",
+    "modele": true,
+    "prompt": "Utilise la skill proposition-client. Brief du client : [BRIEF]"
+  }
+]
