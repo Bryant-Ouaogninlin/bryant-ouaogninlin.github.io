@@ -12,7 +12,7 @@ Le kit installe :
 
 | Module | Ce que c'est | Accès |
 | --- | --- | --- |
-| `claude-os` | Claude Code + un coffre mémoire (`raw/`, `wiki/`, `outputs/`) + 6 skills + un tableau de bord pour les lancer en un clic | `http://localhost:7777` |
+| `claude-os` | Claude Code + un coffre mémoire (`raw/`, `wiki/`, `outputs/`) + des fiches projet + 7 skills + un tableau de bord pour les lancer en un clic | `http://localhost:7777` |
 | `arcane` | Tableau de bord pour gérer les conteneurs Docker | `http://localhost:3552` |
 | `mailflare` | Mail sur ton domaine, agenda, drive | `http://localhost:3000/setup` |
 | `artex` | IA qui teste la sécurité de **tes propres** applis | `http://localhost:8787` |
@@ -50,8 +50,8 @@ Pour retirer l'appli : relance l'installateur et choisis `D` (ton coffre est gar
 ## Kali
 
 ```bash
-git clone -b claude/nice-pascal-mlsjh3 https://github.com/Bryant-Ouaogninlin/bryant-ouaogninlin.github.io.git kineo
-cd kineo/vm
+git clone -b claude/nice-pascal-mlsjh3 https://github.com/Bryant-Ouaogninlin/bryant-ouaogninlin.github.io.git claude-os-kit
+cd claude-os-kit/vm
 ./install.sh kali
 ```
 
@@ -77,8 +77,8 @@ Différences avec Ubuntu :
 Sur la VM :
 
 ```bash
-git clone -b claude/nice-pascal-mlsjh3 https://github.com/Bryant-Ouaogninlin/bryant-ouaogninlin.github.io.git kineo
-cd kineo/vm
+git clone -b claude/nice-pascal-mlsjh3 https://github.com/Bryant-Ouaogninlin/bryant-ouaogninlin.github.io.git claude-os-kit
+cd claude-os-kit/vm
 ./install.sh tout          # base, docker, claude, claude-os, arcane, mailflare, artex
 ./install.sh minimind      # en option
 ```
@@ -122,24 +122,35 @@ Garde ce terminal ouvert, puis va sur `http://localhost:7777/?token=…` (le jet
 - **Lire le coffre dans Obsidian** : le coffre est un dossier Markdown. Synchronise-le avec ton
   ordinateur (Syncthing, ou `git` : il est déjà initialisé) et ouvre-le comme coffre Obsidian.
 
+**Tes projets** : chaque projet a sa fiche, `~/claude-os/vault/projets/<nom>/_projet.md`
+(ce que c'est, pour qui, le ton, où il en est, les prochaines étapes). Pour en ajouter un,
+copie le dossier `projets/_modele/` sous un nom court (`projets/mon-jeu/`) et remplis la fiche.
+Il apparaît aussitôt dans le sélecteur **Projet** du tableau de bord (recharge la page). Une
+fiche d'exemple `projets/kineo/` est fournie : complète-la.
+
+Quand un projet est choisi, Claude lit sa fiche avant de travailler, et les fichiers produits
+portent son nom. Avec « Tous les projets », Claude travaille sur l'ensemble. En ligne de
+commande : `server.py --run <skill> <projet>`.
+
 Les skills de départ :
 
 | Domaine | Skill | Rôle |
 | --- | --- | --- |
 | Mémoire | Nettoyage du coffre | `raw/` → `wiki/`, index, liens cassés |
 | Mémoire | État du wiki | Ce que le wiki sait, ce qui manque |
-| Productivité | Brief du matin | Note du jour avec 3 priorités |
+| Productivité | Brief du matin | Note du jour : prochaine étape de chaque projet, 3 priorités |
+| Productivité | Point projet | Où en est un projet, ce qui bloque ; met sa fiche à jour |
 | Recherche | Recherche approfondie | Rapport sourcé + note de wiki |
-| Recherche | Veille GitHub | Dépôts tendance utiles à Kinéo |
+| Recherche | Veille GitHub | Dépôts tendance utiles à tes projets |
 | Recherche | Question au wiki | Réponse appuyée sur tes notes |
-| Contenu | Brouillon de post | Instagram, TikTok ou LinkedIn |
+| Contenu | Brouillon de post | Instagram, TikTok ou LinkedIn, au ton du projet |
 | Clients | Proposition client | Brief → proposition à compléter |
 
 **Ajouter une skill** : crée `~/claude-os/vault/.claude/skills/<nom>/SKILL.md` (copie une
 skill existante pour le format), puis ajoute une entrée dans
 `~/claude-os/dashboard/skills.json` et `sudo systemctl restart claude-os`. Complète aussi la
-section « Contexte » de `~/claude-os/vault/CLAUDE.md` : plus elle est précise, meilleurs sont
-les résultats.
+section « Qui je suis » de `~/claude-os/vault/CLAUDE.md` et les fiches de tes projets : plus
+elles sont précises, meilleurs sont les résultats.
 
 **Compteurs de jetons** : ils additionnent ce que Claude Code a consommé sur la VM (lu dans
 `~/.claude/projects`). Anthropic ne publie pas les plafonds exacts des abonnements : pour
@@ -181,7 +192,7 @@ dépôt jingyaogong/minimind ; prévois une VM avec GPU.
 ## Mettre à jour
 
 ```bash
-cd ~/kineo && git pull && cd vm && ./install.sh claude-os     # tableau de bord et nouvelles skills
+cd ~/claude-os-kit && git pull && cd vm && ./install.sh claude-os     # tableau de bord et nouvelles skills
 cd /opt/stacks/arcane && docker compose pull && docker compose up -d
 ```
 

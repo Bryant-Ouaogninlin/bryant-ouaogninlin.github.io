@@ -20,6 +20,12 @@
     "prompt": "Utilise la skill brief-du-matin."
   },
   {
+    "id": "point-projet",
+    "titre": "Point projet",
+    "domaine": "Productivité",
+    "prompt": "Utilise la skill point-projet. (Choisis le projet dans le sélecteur.)"
+  },
+  {
     "id": "recherche-approfondie",
     "titre": "Recherche approfondie",
     "domaine": "Recherche",

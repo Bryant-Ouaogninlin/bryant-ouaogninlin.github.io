@@ -35,6 +35,7 @@ h1 b{color:var(--acc)}
 .bar span{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--acc) 0 3px,transparent 3px 5px)}
 .sub{color:var(--dim);font-size:11px}
 textarea{width:100%;min-height:96px;resize:vertical;background:#15120f;border:1px solid var(--line);color:var(--ink);font:13px/1.5 var(--mono);padding:12px;border-radius:4px}
+select{width:100%;background:#15120f;border:1px solid var(--line);color:var(--ink);font:13px var(--mono);padding:8px 10px;border-radius:4px}
 textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .row{display:flex;gap:10px;margin-top:10px}
 button{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:4px;border:1px solid var(--line);background:#221e1a;color:var(--ink);padding:10px 14px}
@@ -96,7 +97,9 @@ svg text{fill:var(--dim);font:10px var(--mono)}
       <div class="ready">LANCE UNE <b>SKILL</b> POUR COMMENCER</div>
       <div class="sub">clique une skill · complète le modèle si besoin · lance — ou écris ton propre prompt</div>
       <div style="margin-top:14px">
-        <label class="lbl" for="prompt"><span>Prompt</span><span id="sel"></span></label>
+        <label class="lbl" for="project"><span>Projet</span></label>
+        <select id="project"><option value="">Tous les projets</option></select>
+        <label class="lbl" for="prompt" style="margin-top:10px"><span>Prompt</span><span id="sel"></span></label>
         <textarea id="prompt" placeholder="Écris un prompt, ou choisis une skill plus bas pour charger son modèle…"></textarea>
         <div class="row">
           <button class="primary" id="run">Lancer →</button>
@@ -169,6 +172,14 @@ function renderSkills(skills){
     `<li><span></span><span class="t">rien de planifié</span><span></span></li>`;
 }
 
+function renderProjects(projects){
+  const saved = localStorage.getItem("cosProject") || "";
+  $("project").innerHTML = `<option value="">Tous les projets</option>` +
+    projects.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  $("project").value = projects.includes(saved) ? saved : "";
+  $("project").onchange = () => localStorage.setItem("cosProject", $("project").value);
+}
+
 async function refresh(first){
   try {
     const r = await fetch("/api/state", {headers});
@@ -177,9 +188,9 @@ async function refresh(first){
     $("vault").textContent = "coffre · " + s.vault;
     meter("h5", s.usage.h5); meter("d7", s.usage.d7); chart(s.perDay);
     $("tot").textContent = s.totalRuns + " au total";
-    if (first) renderSkills(s.skills);
+    if (first) { renderSkills(s.skills); renderProjects(s.projects || []); }
     $("runs").innerHTML = s.runs.length ? s.runs.map(r =>
-      `<li><span class="t">${hhmm(r.started)}</span><span>${esc(r.title)}<span class="path">${esc(r.output||"")}</span></span><span class="st ${r.status}">${r.status === "running" ? "en cours" : r.status}</span></li>`).join("")
+      `<li><span class="t">${hhmm(r.started)}</span><span>${esc(r.title)}${r.project ? ` <span class="t">· ${esc(r.project)}</span>` : ""}<span class="path">${esc(r.output||"")}</span></span><span class="st ${r.status}">${r.status === "running" ? "en cours" : r.status}</span></li>`).join("")
       : `<li><span></span><span class="t">aucun pour l'instant</span><span></span></li>`;
     $("pulse").innerHTML = s.pulse.map(p =>
       `<li><span class="t">${hhmm(p.modified)}</span><span class="path" style="color:var(--ink)">${esc(p.path)}</span><span class="t">${p.modified.slice(5,10)}</span></li>`).join("");
@@ -196,7 +207,7 @@ $("run").onclick = async () => {
   const prompt = $("prompt").value.trim();
   if (/\[[A-ZÉ \/a-z]+\]/.test(prompt)) { $("err").textContent = "Complète d'abord les champs entre crochets."; return; }
   const r = await fetch("/api/run", {method:"POST", headers:{...headers,"Content-Type":"application/json"},
-    body: JSON.stringify({skill: selected, prompt})});
+    body: JSON.stringify({skill: selected, prompt, project: $("project").value})});
   const j = await r.json();
   if (!r.ok) { $("err").textContent = j.error; return; }
   $("out").hidden = false; $("out").textContent = "Claude travaille… (cela peut prendre quelques minutes)";

@@ -97,13 +97,26 @@ def slug(text):
     return "-".join(p for p in keep.split("-") if p)[:40] or "prompt"
 
 
-def execute(run_id, title, prompt, skill_id=None):
+def list_projects():
+    """Les dossiers de projets/ du coffre (sauf _modele et les dossiers cachés)."""
+    base = VAULT / "projets"
+    if not base.is_dir():
+        return []
+    return sorted(p.name for p in base.iterdir()
+                  if p.is_dir() and not p.name.startswith(("_", ".")))
+
+
+def execute(run_id, title, prompt, skill_id=None, project=None):
     """Lance `claude -p` dans le coffre et enregistre le résultat dans outputs/runs/."""
     started = datetime.now()
     out_dir = VAULT / "outputs" / "runs"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_file = out_dir / f"{started:%Y-%m-%d-%H%M}-{slug(skill_id or title)}.md"
-    append_run({"id": run_id, "title": title, "skill": skill_id, "status": "running",
+    name = slug(skill_id or title) + (f"-{slug(project)}" if project else "")
+    out_file = out_dir / f"{started:%Y-%m-%d-%H%M}-{name}.md"
+    if project:
+        prompt = f"Projet : {project}\n\n{prompt}"
+    append_run({"id": run_id, "title": title, "skill": skill_id, "project": project,
+                "status": "running",
                 "started": started.isoformat(timespec="seconds"),
                 "output": str(out_file.relative_to(VAULT))})
     ACTIVE[run_id] = {"status": "running", "text": ""}
@@ -123,7 +136,7 @@ def execute(run_id, title, prompt, skill_id=None):
         text, status = f"Commande introuvable : {CLAUDE}. Claude Code est-il installé ?", "erreur"
     finished = datetime.now()
     out_file.write_text(
-        f"---\nskill: {skill_id or 'prompt libre'}\nlance: {started:%Y-%m-%d %H:%M}\n"
+        f"---\nskill: {skill_id or 'prompt libre'}\nprojet: {project or 'tous'}\nlance: {started:%Y-%m-%d %H:%M}\n"
         f"statut: {status}\n---\n\n# {title}\n\n{text}\n", encoding="utf-8")
     append_run({"id": run_id, "status": status, "finished": finished.isoformat(timespec="seconds"),
                 "seconds": round((finished - started).total_seconds())})
@@ -131,8 +144,11 @@ def execute(run_id, title, prompt, skill_id=None):
     return status, text
 
 
-def start_run(skill_id=None, prompt=None):
+def start_run(skill_id=None, prompt=None, project=None):
     skills = {s["id"]: s for s in load_skills()}
+    project = (project or "").strip() or None
+    if project and project not in list_projects():
+        raise ValueError(f"Projet inconnu : {project}")
     if skill_id:
         if skill_id not in skills:
             raise ValueError(f"Skill inconnue : {skill_id}")
@@ -149,7 +165,7 @@ def start_run(skill_id=None, prompt=None):
 
     def worker():
         try:
-            execute(run_id, title, prompt, skill_id)
+            execute(run_id, title, prompt, skill_id, project)
         finally:
             LOCK.release()
 
@@ -250,7 +266,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/state":
             runs = read_runs()
             return self.send(200, {
-                "vault": str(VAULT), "skills": load_skills(), "runs": runs[:12],
+                "vault": str(VAULT), "skills": load_skills(), "projects": list_projects(),
+                "runs": runs[:12],
                 "perDay": runs_per_day(runs), "totalRuns": len(runs),
                 "usage": usage_stats(), "pulse": vault_pulse(),
                 "busy": LOCK.locked(), "claude": bool(shutil.which(CLAUDE) or Path(CLAUDE).exists()),
@@ -270,18 +287,22 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = min(int(self.headers.get("Content-Length", 0)), 100_000)
             body = json.loads(self.rfile.read(length) or b"{}")
-            run_id = start_run(body.get("skill"), body.get("prompt"))
+            run_id = start_run(body.get("skill"), body.get("prompt"), body.get("project"))
         except (ValueError, RuntimeError) as exc:
             return self.send(409 if isinstance(exc, RuntimeError) else 400, {"error": str(exc)})
         return self.send(202, {"id": run_id})
 
 
 def main():
-    if len(sys.argv) == 3 and sys.argv[1] == "--run":
+    # --run <skill> [projet] : utilisé par cron et les tâches planifiées Windows
+    if len(sys.argv) in (3, 4) and sys.argv[1] == "--run":
+        project = sys.argv[3] if len(sys.argv) == 4 else None
+        if project and project not in list_projects():
+            sys.exit(f"Projet inconnu : {project}")
         if not LOCK.acquire(blocking=False):
             sys.exit("occupé")
         status, text = execute(uuid.uuid4().hex[:10], load_skills_title(sys.argv[2]),
-                               skill_prompt(sys.argv[2]), sys.argv[2])
+                               skill_prompt(sys.argv[2]), sys.argv[2], project)
         if sys.stdout:  # pythonw (tâches planifiées Windows) n'a pas de sortie
             print(text)
         sys.exit(0 if status == "ok" else 1)
