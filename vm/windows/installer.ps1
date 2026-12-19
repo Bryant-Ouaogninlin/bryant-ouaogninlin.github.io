@@ -40,6 +40,10 @@ function Install-Paquet([string]$Id) {
     if ($LASTEXITCODE -eq 0) { Info "$Id : déjà installé."; return }
     Info "Installation de $Id…"
     winget.exe install --id $Id -e --silent --accept-source-agreements --accept-package-agreements
+    if ($LASTEXITCODE -ne 0) {
+        Alerte "$Id n'a pas pu s'installer (code $LASTEXITCODE)."
+        Alerte "Si le message parle d'un « contexte d'administrateur », ouvre PowerShell SANS « Exécuter en tant qu'administrateur » et tape : winget install --id $Id -e"
+    }
     Update-Path
 }
 
@@ -151,7 +155,7 @@ function M-ClaudeOS {
     if (-not (Test-Path "$OsHome\vault\.git") -and (Has 'git')) {
         $ErrorActionPreference = 'Continue'
         Push-Location "$OsHome\vault"
-        git init -q; git add -A; git -c user.name=claude-os -c user.email=claude-os@localhost commit -qm "Coffre initial" | Out-Null
+        git init -q; git config core.autocrlf false; git add -A 2>$null; git -c user.name=claude-os -c user.email=claude-os@localhost commit -qm "Coffre initial" | Out-Null
         Pop-Location
     }
     Info "Coffre : $OsHome\vault"
