@@ -60,6 +60,59 @@ ul.list li>span{min-width:0}
 .path{color:var(--dim);font-size:10.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 svg text{fill:var(--dim);font:10px var(--mono)}
 .err{color:var(--err);font-size:12px;margin-top:8px;min-height:1em}
+/* catégories d'outils (palette validée sur le fond sombre) */
+:root{--k-lire:#338ced;--k-ecrire:#e76624;--k-web:#00a888;--k-autre:#9a8f86}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+.live{margin-top:16px;border:1px solid var(--line);border-radius:6px;padding:14px;background:#16130f}
+.live-head{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;font-size:12px;color:var(--mute)}
+.live-head b{color:var(--ink);font-weight:600}
+.live-title{flex:1 1 100%;font-size:13px;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11px;color:var(--mute);margin:8px 0 2px}
+.legend b{color:var(--ink);font-weight:600;margin-left:4px}
+#strip{display:block;width:100%;height:58px;margin-top:6px}
+#strip .hit{cursor:pointer}
+.tip{position:fixed;z-index:30;pointer-events:none;background:#2a2521;border:1px solid #3a332d;border-radius:4px;padding:6px 9px;font-size:11.5px;max-width:360px;color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.tip .t{display:block;font-size:10.5px}
+ol.steps{list-style:none;margin:10px 0 0;padding:0;max-height:240px;overflow:auto;border-top:1px solid var(--line)}
+ol.steps li{display:grid;grid-template-columns:52px 96px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid #221e1a;font-size:12px;align-items:baseline}
+ol.steps li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.steps li.texte>span:last-child{white-space:normal;color:var(--mute)}
+ol.steps li.err>span:last-child{color:var(--err)}
+.files{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;margin-top:12px;font-size:11.5px;align-items:start}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:11px var(--mono);text-transform:none;letter-spacing:0;padding:3px 8px;border-radius:3px;background:#221e1a}
+.result{margin-top:12px;background:#15120f;border:1px solid var(--line);border-radius:4px;padding:12px 14px;max-height:480px;overflow:auto;font-size:13px;line-height:1.6}
+.md h1,.md h2,.md h3{font-size:14px;margin:14px 0 6px;color:var(--ink)} .md h1{font-size:16px}
+.md p{margin:6px 0} .md ul,.md ol{margin:6px 0;padding-left:20px}
+.md code{background:#221e1a;padding:1px 4px;border-radius:3px;font-size:12px}
+.md pre{margin:8px 0} .md pre.fm{margin:0 0 10px;padding:6px 10px;color:var(--dim);font-size:11px} .md a{color:var(--acc)} .md hr{border:0;border-top:1px solid var(--line)}
+.md table{border-collapse:collapse;font-size:12px} .md td,.md th{border:1px solid var(--line);padding:3px 7px}
+.cont{margin-top:12px}
+.cont textarea{min-height:60px}
+.hbars{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:11.5px}
+.hbars .track{display:block;height:10px;background:#221e1a;border-radius:2px;overflow:hidden}
+.hbars .fill{display:block;height:100%;border-radius:0 2px 2px 0}
+.hbars .n{color:var(--ink);text-align:right}
+.clickable{cursor:pointer} .clickable:hover .path,.clickable:hover{color:var(--ink)}
+ul.list li.sel{background:#221e1a}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;padding:3vh 3vw}
+.modal[hidden]{display:none}
+.mbox{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.mside{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.mside input{margin:10px;background:#15120f;border:1px solid var(--line);color:var(--ink);font:12px var(--mono);padding:7px 9px;border-radius:4px}
+.ftree{overflow:auto;flex:1;padding:0 6px 10px;font-size:12px}
+.ftree .dir{color:var(--acc);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;margin:10px 6px 4px}
+.ftree a{display:block;padding:3px 6px;border-radius:3px;color:var(--mute);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ftree a:hover,.ftree a.on{background:#221e1a;color:var(--ink)}
+.mmain{display:flex;flex-direction:column;min-height:0}
+.mbar{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.mbar .p{flex:1;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mbar button{padding:6px 10px}
+.mview{flex:1;overflow:auto;padding:16px 20px;font-size:13px;line-height:1.65}
+.medit{flex:1;margin:0;border:0;border-radius:0;min-height:0;resize:none;padding:16px 20px}
+.mmsg{font-size:11.5px;color:var(--mute);padding:0 12px 8px}
+.projrow{display:flex;gap:8px} .projrow select{flex:1} .projrow button{padding:6px 10px;white-space:nowrap}
+@media(max-width:900px){.mbox{grid-template-columns:1fr}.mside{max-height:30vh}}
 </style>
 </head>
 <body>
@@ -98,7 +151,11 @@ svg text{fill:var(--dim);font:10px var(--mono)}
       <div class="sub">clique une skill · complète le modèle si besoin · lance — ou écris ton propre prompt</div>
       <div style="margin-top:14px">
         <label class="lbl" for="project"><span>Projet</span></label>
-        <select id="project"><option value="">Tous les projets</option></select>
+        <div class="projrow">
+          <select id="project"><option value="">Tous les projets</option></select>
+          <button id="openFiche" title="Ouvrir la fiche du projet choisi">Fiche</button>
+          <button id="newProj" title="Créer un projet à partir du modèle">+ Projet</button>
+        </div>
         <label class="lbl" for="prompt" style="margin-top:10px"><span>Prompt</span><span id="sel"></span></label>
         <textarea id="prompt" placeholder="Écris un prompt, ou choisis une skill plus bas pour charger son modèle…"></textarea>
         <div class="row">
@@ -106,7 +163,26 @@ svg text{fill:var(--dim);font:10px var(--mono)}
           <button id="clear">Effacer</button>
         </div>
         <div class="err" id="err" role="alert"></div>
-        <pre id="out" hidden></pre>
+        <div class="live" id="live" hidden>
+          <div class="live-head">
+            <span class="live-title" id="lvTitle"></span>
+            <span><span class="st" id="lvStatus"></span></span>
+            <span>durée <b id="lvTime">0 s</b></span>
+            <span>étapes <b id="lvSteps">0</b></span>
+            <span>jetons <b id="lvTok">—</b></span>
+          </div>
+          <div class="legend" id="lvLegend"></div>
+          <svg id="strip" role="img" aria-label="Chronologie des actions de Claude"></svg>
+          <ol class="steps" id="lvList"></ol>
+          <div class="files" id="lvFiles"></div>
+          <div class="lbl" style="margin:14px 0 0"><span>Résultat</span><span><button class="chip" id="lvOpen" hidden>ouvrir le fichier</button></span></div>
+          <div class="result md" id="lvResult"><span class="t">Claude travaille… le résultat s'affichera ici.</span></div>
+          <div class="cont" id="lvCont" hidden>
+            <label class="lbl" for="contText"><span>Continuer la conversation</span><span class="t">Claude se souvient de ce lancement</span></label>
+            <textarea id="contText" placeholder="Réponds à Claude, demande une correction ou la suite…"></textarea>
+            <div class="row"><button class="primary" id="contSend">Envoyer →</button></div>
+          </div>
+        </div>
       </div>
       <div id="domains"></div>
     </div>
@@ -117,7 +193,14 @@ svg text{fill:var(--dim);font:10px var(--mono)}
         <ul class="list" id="runs"><li><span></span><span class="t">aucun pour l'instant</span><span></span></li></ul>
       </div>
       <div class="card">
-        <div class="lbl acc"><span>Pouls du coffre</span></div>
+        <div class="lbl acc"><span>Activité · 30 jours</span><span id="actTot"></span></div>
+        <div class="sub" style="margin-bottom:8px">actions par type</div>
+        <div class="hbars" id="actTools"></div>
+        <div class="sub" style="margin:14px 0 8px">lancements par projet</div>
+        <div class="hbars" id="actProj"></div>
+      </div>
+      <div class="card">
+        <div class="lbl acc"><span>Pouls du coffre</span><span><button class="chip" id="openVault">explorer</button></span></div>
         <ul class="list" id="pulse"></ul>
       </div>
       <div class="card">
@@ -128,12 +211,248 @@ svg text{fill:var(--dim);font:10px var(--mono)}
   </section>
 </div>
 
+<div class="modal" id="modal" hidden>
+  <div class="mbox" role="dialog" aria-label="Coffre">
+    <div class="mside">
+      <input id="fFilter" placeholder="filtrer les fichiers…" aria-label="Filtrer les fichiers">
+      <div class="ftree" id="fTree"></div>
+    </div>
+    <div class="mmain">
+      <div class="mbar">
+        <span class="p" id="fPath">choisis un fichier</span>
+        <button id="fEdit" disabled>Modifier</button>
+        <button id="fSave" class="primary" style="flex:0" hidden>Enregistrer</button>
+        <button id="fAsk" disabled title="Préparer un prompt sur ce fichier">Demander à Claude</button>
+        <button id="fClose">Fermer</button>
+      </div>
+      <div class="mmsg" id="fMsg"></div>
+      <div class="mview md" id="fView"><p class="t">Les notes, fiches projet et résultats du coffre s'ouvrent ici. Tu peux les lire et les modifier.</p></div>
+      <textarea class="medit" id="fText" hidden spellcheck="false"></textarea>
+    </div>
+  </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+
 <script>
 const $ = id => document.getElementById(id);
 const token = new URLSearchParams(location.search).get("token") || localStorage.getItem("cosToken") || "";
 if (token) localStorage.setItem("cosToken", token);
 const headers = token ? {"X-Claude-OS-Token": token} : {};
-let selected = null, polling = null;
+let selected = null, polling = null, viewing = null, lastProjects = [];
+const KIND = {lire:"Lire", ecrire:"Écrire", web:"Web", autre:"Autre"};
+const KCOL = {lire:"var(--k-lire)", ecrire:"var(--k-ecrire)", web:"var(--k-web)", autre:"var(--k-autre)"};
+const api = async (url, opts={}) => {
+  const r = await fetch(url, {...opts, headers:{...headers, ...(opts.body ? {"Content-Type":"application/json"} : {})}});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ("erreur " + r.status));
+  return j;
+};
+const dur = s => s < 60 ? `${Math.round(s)} s` : `${Math.floor(s/60)} min ${String(Math.round(s%60)).padStart(2,"0")}`;
+
+// Markdown minimal (titres, listes, gras, code, liens, tableaux) - le texte est échappé d'abord.
+function md(src){
+  const inline = t => esc(t)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>")
+    .replace(/\u0000([^\u0001]*)\u0001/g, '<span class="t"><i>$1</i></span>')
+    .replace(/^\[ \]\s*/, "☐ ").replace(/^\[x\]\s*/i, "☑ ")
+    .replace(/\[\[([^\]]+)\]\]/g, '<a href="#" data-open="$1.md">$1</a>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  let text = String(src || "").replace(/\r/g, ""), html = "";
+  const fm = text.match(/^---\n([\s\S]*?)\n---\n?/);
+  if (fm) { html += `<pre class="fm">${esc(fm[1])}</pre>`; text = text.slice(fm[0].length); }
+  text = text.replace(/<!--([\s\S]*?)-->/g, (_, c) => "\u0000" + c.replace(/\s+/g, " ").trim() + "\u0001");
+  const lines = text.split("\n");
+  let list = null, code = null, table = null;
+  const close = () => { if (list) { html += `</${list}>`; list = null; } if (table) { html += "</table>"; table = null; } };
+  for (const line of lines) {
+    if (code !== null) { if (/^```/.test(line)) { html += `<pre>${esc(code)}</pre>`; code = null; } else code += line + "\n"; continue; }
+    if (/^```/.test(line)) { close(); code = ""; continue; }
+    let m;
+    if ((m = line.match(/^(#{1,4})\s+(.*)/))) { close(); html += `<h${Math.min(m[1].length,3)}>${inline(m[2])}</h${Math.min(m[1].length,3)}>`; continue; }
+    if ((m = line.match(/^\s*[-*]\s+(.*)/))) { if (list !== "ul") { close(); html += "<ul>"; list = "ul"; } html += `<li>${inline(m[1])}</li>`; continue; }
+    if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== "ol") { close(); html += "<ol>"; list = "ol"; } html += `<li>${inline(m[1])}</li>`; continue; }
+    if (/^\s*\|.*\|\s*$/.test(line)) {
+      if (/^\s*\|[\s:|-]+\|\s*$/.test(line)) continue;
+      if (!table) { close(); html += "<table>"; table = true; }
+      html += "<tr>" + line.trim().slice(1, -1).split("|").map(c => `<td>${inline(c.trim())}</td>`).join("") + "</tr>"; continue;
+    }
+    if (/^---+\s*$/.test(line)) { close(); html += "<hr>"; continue; }
+    if (!line.trim()) { close(); continue; }
+    close(); html += `<p>${inline(line)}</p>`;
+  }
+  if (code !== null) html += `<pre>${esc(code)}</pre>`;
+  close();
+  return html;
+}
+
+function hbars(el, rows, colorOf){
+  const max = Math.max(1, ...rows.map(r => r.n));
+  el.innerHTML = rows.map(r => `<span>${r.sw ? `<span class="sw" style="background:${colorOf(r)}"></span>` : ""}${esc(r.label)}</span>
+    <span class="track" title="${esc(r.label)} : ${r.n}"><span class="fill" style="width:${r.n ? Math.max(2, r.n/max*100) : 0}%;background:${colorOf(r)}"></span></span>
+    <span class="n">${r.n}</span>`).join("") || `<span class="t">rien pour l'instant</span>`;
+}
+
+function renderActivity(a){
+  if (!a) return;
+  const total = Object.values(a.tools).reduce((x, y) => x + y, 0);
+  $("actTot").textContent = total + " actions";
+  hbars($("actTools"), Object.keys(KIND).map(k => ({label: KIND[k], n: a.tools[k] || 0, k, sw: true})), r => KCOL[r.k]);
+  hbars($("actProj"), a.projects.slice(0, 6).map(p => ({label: p.project === "tous" ? "tous les projets" : p.project, n: p.count})), () => "var(--acc)");
+}
+
+// ----- vue en direct d'un lancement
+function strip(run){
+  const svg = $("strip"), W = svg.clientWidth || 600, H = 58, pad = 8;
+  const steps = run.steps.map((s, i) => ({...s, i})).filter(s => s.kind !== "texte");
+  const end = Math.max(run.seconds || 0, ...run.steps.map(s => s.t), 1);
+  const X = t => pad + t / end * (W - 2 * pad);
+  const ticks = [0, end / 2, end];
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML =
+    `<line x1="${pad}" x2="${W - pad}" y1="26" y2="26" stroke="#2c2723"/>` +
+    ticks.map((t, i) => `<text x="${X(t)}" y="54" text-anchor="${["start","middle","end"][i]}">${dur(t)}</text>`).join("") +
+    steps.map(s => `<rect x="${X(s.t) - 3}" y="14" width="6" height="24" rx="2" fill="${KCOL[s.kind]}" stroke="#16130f" stroke-width="2"${s.err ? ' opacity=".45"' : ""}/>` +
+      `<rect class="hit" data-i="${s.i}" x="${X(s.t) - 7}" y="6" width="14" height="40" fill="transparent"/>`).join("") +
+    run.steps.filter(s => s.kind === "texte").map(s => `<circle cx="${X(s.t)}" cy="44" r="2" fill="#6d645d"/>`).join("");
+  svg.querySelectorAll(".hit").forEach(h => {
+    h.onmousemove = e => { const s = run.steps[+h.dataset.i]; tip(e, `<b>${esc(s.tool || KIND[s.kind])}</b> <span class="t">à ${dur(s.t)}${s.err ? " · échec" : ""}</span>${esc(s.label || "")}`); };
+    h.onmouseleave = () => $("tip").hidden = true;
+    h.onclick = () => { const li = $("lvList").children[+h.dataset.i]; if (li) li.scrollIntoView({block: "nearest"}); };
+  });
+}
+function tip(e, html){ const t = $("tip"); t.innerHTML = html; t.hidden = false; t.style.left = Math.min(e.clientX + 14, innerWidth - 380) + "px"; t.style.top = (e.clientY + 14) + "px"; }
+
+function showRun(run){
+  viewing = run;
+  $("live").hidden = false;
+  $("lvTitle").textContent = (run.parent ? "↳ suite : " : "") + run.title + (run.project ? "  · " + run.project : "");
+  const st = $("lvStatus"); st.className = "st " + run.status; st.textContent = run.status === "running" ? "en cours" : run.status;
+  $("lvTime").textContent = dur(run.seconds || 0);
+  $("lvSteps").textContent = run.steps.length;
+  $("lvTok").textContent = run.tokens ? fmt(run.tokens) : "—";
+  const counts = {lire:0, ecrire:0, web:0, autre:0};
+  run.steps.forEach(s => { if (counts[s.kind] !== undefined) counts[s.kind]++; });
+  $("lvLegend").innerHTML = Object.keys(KIND).map(k => `<span><span class="sw" style="background:${KCOL[k]}"></span>${KIND[k]}<b>${counts[k]}</b></span>`).join("") +
+    `<span><span class="sw" style="background:#6d645d;border-radius:50%"></span>Claude écrit</span>`;
+  strip(run);
+  const list = $("lvList"), atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 8;
+  list.innerHTML = run.steps.map(s => `<li class="${s.kind}${s.err ? " err" : ""}"><span class="t">${dur(s.t)}</span>` +
+    `<span><span class="sw" style="background:${s.kind === "texte" ? "#6d645d" : KCOL[s.kind]}"></span>${esc(s.tool || "texte")}</span>` +
+    `<span title="${esc(s.label || "")}">${esc(s.label || "")}${s.err ? " · échec" : ""}</span></li>`).join("") ||
+    `<li><span></span><span class="t">démarrage…</span><span></span></li>`;
+  if (atBottom || run.status === "running") list.scrollTop = list.scrollHeight;
+  const chips = arr => arr.length ? `<div class="chips">${arr.map(f => `<button class="chip" data-open="${esc(f)}">${esc(f)}</button>`).join("")}</div>` : `<span class="t">aucun</span>`;
+  $("lvFiles").innerHTML = `<span class="t">lus</span>${chips(run.read || [])}<span class="t">écrits</span>${chips(run.written || [])}`;
+  if (run.status === "running") $("lvResult").innerHTML = `<span class="t">Claude travaille… le résultat s'affichera ici.</span>`;
+  else $("lvResult").innerHTML = md(run.text || "(réponse vide)");
+  $("lvOpen").hidden = !run.output || run.status === "running";
+  $("lvOpen").dataset.open = run.output || "";
+  $("lvCont").hidden = run.status === "running" || !run.session;
+  document.querySelectorAll("#runs li").forEach(li => li.classList.toggle("sel", li.dataset.id === run.id));
+}
+
+async function follow(id){
+  clearInterval(polling);
+  const tick = async () => {
+    try {
+      const run = await api("/api/run/" + id);
+      showRun(run);
+      if (run.status !== "running") { clearInterval(polling); refresh(); }
+    } catch (e) { clearInterval(polling); $("err").textContent = e.message; }
+  };
+  await tick();
+  if (viewing && viewing.status === "running") polling = setInterval(tick, 1500);
+}
+
+async function launch(body){
+  $("err").textContent = "";
+  try {
+    const j = await api("/api/run", {method: "POST", body: JSON.stringify(body)});
+    refresh(); follow(j.id);
+    $("live").scrollIntoView({behavior: "smooth", block: "start"});
+  } catch (e) { $("err").textContent = e.message; }
+}
+
+// ----- explorateur du coffre
+let files = [], current = null;
+async function openVault(path){
+  $("modal").hidden = false;
+  try { files = (await api("/api/files")).files; } catch (e) { $("fMsg").textContent = e.message; }
+  drawTree();
+  if (path) openFile(path);
+}
+function drawTree(){
+  const q = $("fFilter").value.toLowerCase(), groups = {};
+  files.filter(f => f.path.toLowerCase().includes(q)).forEach(f => {
+    const i = f.path.lastIndexOf("/"); (groups[i < 0 ? "/" : f.path.slice(0, i)] ||= []).push(f);
+  });
+  $("fTree").innerHTML = Object.keys(groups).sort().map(d => `<div class="dir">${esc(d)}</div>` +
+    groups[d].map(f => `<a data-path="${esc(f.path)}" class="${current && current.path === f.path ? "on" : ""}" title="${esc(f.path)} · ${esc(f.modified)}">${esc(f.path.split("/").pop())}</a>`).join("")).join("") ||
+    `<p class="t" style="padding:8px">aucun fichier</p>`;
+  $("fTree").querySelectorAll("a").forEach(a => a.onclick = () => openFile(a.dataset.path));
+}
+async function openFile(path){
+  $("fMsg").textContent = "";
+  try {
+    current = await api("/api/file?path=" + encodeURIComponent(path));
+    $("fPath").textContent = current.path;
+    $("fView").innerHTML = md(current.text); $("fView").hidden = false;
+    $("fText").hidden = true; $("fSave").hidden = true;
+    $("fEdit").disabled = $("fAsk").disabled = false; $("fEdit").textContent = "Modifier";
+    drawTree();
+  } catch (e) { $("fMsg").textContent = e.message; }
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-open]");
+  if (!a) return;
+  e.preventDefault();
+  let p = a.dataset.open;
+  if (p.startsWith("wiki/") || p.includes("/")) openVault(p.replace(/\.md\.md$/, ".md")); else openVault(p);
+});
+$("openVault").onclick = () => openVault();
+$("fFilter").oninput = drawTree;
+$("fClose").onclick = () => { $("modal").hidden = true; };
+$("modal").onclick = e => { if (e.target === $("modal")) $("modal").hidden = true; };
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("modal").hidden = true; });
+$("fEdit").onclick = () => {
+  if (!current) return;
+  const editing = !$("fText").hidden;
+  if (editing) { $("fView").innerHTML = md($("fText").value); }
+  else { $("fText").value = current.text; }
+  $("fText").hidden = editing; $("fView").hidden = !editing; $("fSave").hidden = editing;
+  $("fEdit").textContent = editing ? "Modifier" : "Aperçu";
+  if (!editing) $("fText").focus();
+};
+$("fSave").onclick = async () => {
+  try {
+    const j = await api("/api/file", {method: "POST", body: JSON.stringify({path: current.path, text: $("fText").value, mtime: current.mtime})});
+    current.text = $("fText").value; current.mtime = j.mtime;
+    $("fMsg").textContent = "Enregistré.";
+  } catch (e) { $("fMsg").textContent = e.message; }
+};
+$("fAsk").onclick = () => {
+  if (!current) return;
+  $("modal").hidden = true; selected = null; $("sel").textContent = "";
+  $("prompt").value = `Lis ${current.path} et `; $("prompt").focus();
+};
+$("openFiche").onclick = () => {
+  const p = $("project").value;
+  if (!p) { $("err").textContent = "Choisis d'abord un projet dans la liste."; return; }
+  openVault(`projets/${p}/_projet.md`);
+};
+$("newProj").onclick = async () => {
+  const name = (prompt("Nom court du projet (minuscules et tirets, ex. mon-jeu-roblox) :") || "").trim();
+  if (!name) return;
+  try {
+    const j = await api("/api/project", {method: "POST", body: JSON.stringify({name})});
+    localStorage.setItem("cosProject", name.toLowerCase());
+    await refresh(true, true);
+    await openVault(j.path); $("fEdit").click();
+    $("fMsg").textContent = "Projet créé. Remplis la fiche puis clique sur Enregistrer.";
+  } catch (e) { $("err").textContent = e.message; }
+};
 
 const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+" M" : n >= 1e3 ? (n/1e3).toFixed(1)+" k" : String(n);
 const hhmm = iso => iso ? iso.slice(11,16) : "";
@@ -180,7 +499,7 @@ function renderProjects(projects){
   $("project").onchange = () => localStorage.setItem("cosProject", $("project").value);
 }
 
-async function refresh(first){
+async function refresh(first, projectsOnly){
   try {
     const r = await fetch("/api/state", {headers});
     if (r.status === 401) { setStatus("off", "jeton requis : ajoute ?token=… à l'adresse"); return; }
@@ -188,12 +507,15 @@ async function refresh(first){
     $("vault").textContent = "coffre · " + s.vault;
     meter("h5", s.usage.h5); meter("d7", s.usage.d7); chart(s.perDay);
     $("tot").textContent = s.totalRuns + " au total";
-    if (first) { renderSkills(s.skills); renderProjects(s.projects || []); }
+    if (first && !projectsOnly) renderSkills(s.skills);
+    if (first || JSON.stringify(s.projects) !== JSON.stringify(lastProjects)) { renderProjects(s.projects || []); lastProjects = s.projects || []; }
+    renderActivity(s.activity);
     $("runs").innerHTML = s.runs.length ? s.runs.map(r =>
-      `<li><span class="t">${hhmm(r.started)}</span><span>${esc(r.title)}${r.project ? ` <span class="t">· ${esc(r.project)}</span>` : ""}<span class="path">${esc(r.output||"")}</span></span><span class="st ${r.status}">${r.status === "running" ? "en cours" : r.status}</span></li>`).join("")
+      `<li class="clickable${viewing && viewing.id === r.id ? " sel" : ""}" data-id="${esc(r.id)}"><span class="t">${hhmm(r.started)}</span><span>${r.parent ? "↳ " : ""}${esc(r.title)}${r.project ? ` <span class="t">· ${esc(r.project)}</span>` : ""}<span class="path">${esc(r.output||"")}</span></span><span class="st ${r.status}">${r.status === "running" ? "en cours" : r.status}</span></li>`).join("")
       : `<li><span></span><span class="t">aucun pour l'instant</span><span></span></li>`;
+    $("runs").querySelectorAll("li[data-id]").forEach(li => li.onclick = () => follow(li.dataset.id));
     $("pulse").innerHTML = s.pulse.map(p =>
-      `<li><span class="t">${hhmm(p.modified)}</span><span class="path" style="color:var(--ink)">${esc(p.path)}</span><span class="t">${p.modified.slice(5,10)}</span></li>`).join("");
+      `<li class="clickable" data-open="${esc(p.path.replace(/\\/g, "/"))}"><span class="t">${hhmm(p.modified)}</span><span class="path" style="color:var(--ink)">${esc(p.path)}</span><span class="t">${p.modified.slice(5,10)}</span></li>`).join("");
     if (!s.claude) setStatus("off", "claude introuvable");
     else setStatus(s.busy ? "busy" : "", s.busy ? "en cours" : "au repos");
     $("run").disabled = s.busy;
@@ -202,26 +524,24 @@ async function refresh(first){
 
 function setStatus(cls, text){ $("status").className = "pill " + cls; $("status").lastElementChild.textContent = text; }
 
-$("run").onclick = async () => {
-  $("err").textContent = "";
+$("run").onclick = () => {
   const prompt = $("prompt").value.trim();
   if (/\[[A-ZÉ \/a-z]+\]/.test(prompt)) { $("err").textContent = "Complète d'abord les champs entre crochets."; return; }
-  const r = await fetch("/api/run", {method:"POST", headers:{...headers,"Content-Type":"application/json"},
-    body: JSON.stringify({skill: selected, prompt, project: $("project").value})});
-  const j = await r.json();
-  if (!r.ok) { $("err").textContent = j.error; return; }
-  $("out").hidden = false; $("out").textContent = "Claude travaille… (cela peut prendre quelques minutes)";
-  refresh();
-  clearInterval(polling);
-  polling = setInterval(async () => {
-    const s = await (await fetch("/api/run/"+j.id, {headers})).json();
-    if (s.status !== "running") { clearInterval(polling); $("out").textContent = s.text || "(réponse vide)"; refresh(); }
-  }, 3000);
+  if (!prompt && !selected) { $("err").textContent = "Écris un prompt ou choisis une skill."; return; }
+  launch({skill: selected, prompt, project: $("project").value});
 };
-$("clear").onclick = () => { $("prompt").value = ""; selected = null; $("sel").textContent = ""; $("out").hidden = true; $("err").textContent = ""; };
+$("contSend").onclick = () => {
+  const text = $("contText").value.trim();
+  if (!viewing || !text) return;
+  $("contText").value = "";
+  launch({resume: viewing.id, prompt: text});
+};
+$("clear").onclick = () => { $("prompt").value = ""; selected = null; $("sel").textContent = ""; $("live").hidden = true; viewing = null; clearInterval(polling); $("err").textContent = ""; };
 $("prompt").oninput = () => { if (!$("prompt").value) { selected = null; $("sel").textContent = ""; } };
 
-refresh(true); setInterval(refresh, 15000);
+refresh(true).then(() => { if (viewing === null) { const first = document.querySelector("#runs li[data-id]"); if (first && first.querySelector(".st.running")) follow(first.dataset.id); } });
+setInterval(refresh, 15000);
+addEventListener("resize", () => { if (viewing && !$("live").hidden) strip(viewing); });
 </script>
 </body>
 </html>

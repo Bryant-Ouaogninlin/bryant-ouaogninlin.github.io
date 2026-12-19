@@ -122,6 +122,14 @@ Garde ce terminal ouvert, puis va sur `http://localhost:7777/?token=…` (le jet
 - **Lire le coffre dans Obsidian** : le coffre est un dossier Markdown. Synchronise-le avec ton
   ordinateur (Syncthing, ou `git` : il est déjà initialisé) et ouvre-le comme coffre Obsidian.
 
+**Vue en direct** : pendant un lancement, l'appli montre chaque action de Claude au fil de l'eau
+(fichiers lus et écrits, recherches web, commandes), sur une frise et dans une liste, puis le
+résultat mis en forme. Sous le résultat, « Continuer la conversation » envoie une réponse à
+Claude dans la même session. Clique sur un lancement passé pour le revoir. Le bouton
+**explorer** ouvre les fichiers du coffre pour les lire et les modifier ; **Fiche** ouvre la fiche
+du projet choisi, **+ Projet** en crée un à partir du modèle. Le panneau **Activité** compte les
+actions de Claude par type et les lancements par projet sur 30 jours.
+
 **Tes projets** : chaque projet a sa fiche, `~/claude-os/vault/projets/<nom>/_projet.md`
 (ce que c'est, pour qui, le ton, où il en est, les prochaines étapes). Pour en ajouter un,
 copie le dossier `projets/_modele/` sous un nom court (`projets/mon-jeu/`) et remplis la fiche.
