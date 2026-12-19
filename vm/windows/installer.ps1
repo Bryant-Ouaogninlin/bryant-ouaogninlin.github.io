@@ -31,13 +31,15 @@ function Update-Path {
 }
 function Has($cmd) { [bool](Get-Command $cmd -ErrorAction SilentlyContinue) }
 
-function Winget([string]$Id) {
+# Pas de fonction nommée « Winget » : PowerShell ignore la casse et la fonction s'appellerait
+# elle-même au lieu de winget.exe.
+function Install-Paquet([string]$Id) {
     $ErrorActionPreference = 'Continue'
-    if (-not (Has 'winget')) { Stop-Kit "winget est introuvable. Installe « App Installer » depuis le Microsoft Store." }
-    $null = winget list --id $Id -e --accept-source-agreements 2>$null
+    if (-not (Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue)) { Stop-Kit "winget est introuvable. Installe « App Installer » depuis le Microsoft Store." }
+    $null = winget.exe list --id $Id -e --accept-source-agreements 2>$null
     if ($LASTEXITCODE -eq 0) { Info "$Id : déjà installé."; return }
     Info "Installation de $Id…"
-    winget install --id $Id -e --silent --accept-source-agreements --accept-package-agreements
+    winget.exe install --id $Id -e --silent --accept-source-agreements --accept-package-agreements
     Update-Path
 }
 
@@ -73,7 +75,7 @@ function New-Shortcut($Path, $Target, $Arguments, $Icon) {
 # ---------------------------------------------------------------- claude
 function M-Claude {
     Titre "Claude Code"
-    Winget 'Git.Git'
+    Install-Paquet 'Git.Git'
     $exe = Join-Path $env:USERPROFILE '.local\bin\claude.exe'
     if ((Has 'claude') -or (Test-Path $exe)) { Info "Déjà installé." }
     else { Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression }
@@ -87,7 +89,7 @@ function M-Claude {
 # ---------------------------------------------------------------- claude-os
 function M-ClaudeOS {
     Titre "Claude OS : coffre, skills, appli, tâches planifiées"
-    Winget 'Python.Python.3.12'
+    Install-Paquet 'Python.Python.3.12'
     $py = Find-Python
     if (-not $py) { Stop-Kit "Python est introuvable après installation. Ferme cette fenêtre et relance l'installateur." }
     $pyw = Join-Path (Split-Path $py) 'pythonw.exe'
@@ -158,17 +160,17 @@ function M-ClaudeOS {
 }
 
 # ---------------------------------------------------------------- applis de bureau
-function M-LocalSend { Titre "LocalSend (envoi de fichiers entre appareils)"; Winget 'LocalSend.LocalSend' }
+function M-LocalSend { Titre "LocalSend (envoi de fichiers entre appareils)"; Install-Paquet 'LocalSend.LocalSend' }
 function M-Scrcpy {
     Titre "scrcpy (piloter un téléphone Android)"
-    Winget 'Genymobile.scrcpy'
+    Install-Paquet 'Genymobile.scrcpy'
     Info "Sur le téléphone : active le débogage USB (Options pour les développeurs), branche-le, puis tape « scrcpy »."
 }
 
 # ---------------------------------------------------------------- docker et piles
 function M-Docker {
     Titre "Docker Desktop"
-    Winget 'Docker.DockerDesktop'
+    Install-Paquet 'Docker.DockerDesktop'
     Alerte "Docker Desktop a besoin de WSL 2. S'il le demande, accepte et redémarre le PC."
     Alerte "Ouvre ensuite Docker Desktop une fois, accepte ses conditions, puis lance les modules arcane, mailflare ou artex."
 }
@@ -226,7 +228,7 @@ function M-Artex {
 # ---------------------------------------------------------------- minimind
 function M-MiniMind {
     Titre "MiniMind (petit modèle de langue)"
-    Winget 'Git.Git'; Winget 'Python.Python.3.12'
+    Install-Paquet 'Git.Git'; Install-Paquet 'Python.Python.3.12'
     $py = Find-Python; $d = Join-Path $env:USERPROFILE 'minimind'
     if (-not (Test-Path $d)) { git clone --depth 1 https://github.com/jingyaogong/minimind $d }
     & $py -m venv "$d\.venv"
