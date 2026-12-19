@@ -101,6 +101,11 @@ function M-ClaudeOS {
     New-Item -ItemType Directory -Force -Path "$OsHome\data", "$OsHome\app" | Out-Null
     # Coffre : on ajoute seulement ce qui manque (robocopy /XC /XN /XO = ne remplace rien).
     $null = robocopy "$Kit\claude-os\vault" "$OsHome\vault" /E /XC /XN /XO /NFL /NDL /NJH /NJS
+    # Mise à jour : on arrête le serveur déjà lancé pour qu'il reparte avec la nouvelle version.
+    Stop-ScheduledTask -TaskName 'Claude OS - serveur' -ErrorAction SilentlyContinue
+    Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -like '*claude-os*server.py*' -and $_.CommandLine -notlike '*--run*' } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
     if (Test-Path "$OsHome\dashboard") { Remove-Item -Recurse -Force "$OsHome\dashboard" }
     Copy-Item -Recurse "$Kit\claude-os\dashboard" "$OsHome\dashboard"
     Copy-Item -Force "$PSScriptRoot\ClaudeOS.ps1", "$PSScriptRoot\claude-os.ico" "$OsHome\app\"
