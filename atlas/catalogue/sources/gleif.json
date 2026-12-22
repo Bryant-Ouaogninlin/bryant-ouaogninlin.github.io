@@ -1,0 +1,8 @@
+{"id": "gleif", "nom": "Registre mondial des identifiants d'entités juridiques (LEI)", "origine": "gleif",
+ "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D={nom}&page%5Bsize%5D=50", "format": "json", "enregistrements": "data",
+ "licence": {"id": "CC0-1.0", "url": "https://www.gleif.org/en/meta/lei-data-terms-of-use"},
+ "acces": {"type": "api"}, "autorite_sur": ["statut"],
+ "conservation": "projection",
+ "entites": {"type": "organisation", "nom": "attributes.entity.legalName.name", "identifiants": {"lei": "attributes.lei"}},
+ "affirmations": [{"predicat": "statut", "valeur": "attributes.entity.status"},
+  {"predicat": "siege", "valeur": "attributes.entity.headquartersAddress.city"}]}

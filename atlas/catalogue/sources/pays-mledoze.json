@@ -1,0 +1,12 @@
+{"id": "pays-mledoze", "nom": "Pays du monde (mledoze/countries)", "origine": "mledoze-countries",
+ "url": "https://raw.githubusercontent.com/mledoze/countries/master/countries.json", "format": "json",
+ "licence": {"id": "ODbL-1.0", "url": "https://github.com/mledoze/countries/blob/master/LICENSE", "attribution": "mledoze/countries"},
+ "entites": {"type": "pays", "nom": "name.common", "identifiants": {"iso3": "cca3"}},
+ "affirmations": [
+  {"predicat": "nom", "valeur": "translations.fra.common"},
+  {"predicat": "capitale", "valeur": "capital"},
+  {"predicat": "monnaie", "valeur": "currencies.@cles"},
+  {"predicat": "region_monde", "valeur": "subregion"},
+  {"predicat": "superficie_km2", "valeur": "area"},
+  {"predicat": "frontiere_avec", "objet": {"type": "pays", "identifiants": {"iso3": "borders"}}}
+ ]}

@@ -1,0 +1,8 @@
+{"id": "pays-wikidata", "nom": "Capitales, monnaies et frontières (Wikidata)", "origine": "wikidata",
+ "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fiso%20%3Fnom%20%3Fcapitale%20%3Fmonnaie%20%3Fvoisin%20WHERE%20%7B%3Fp%20wdt%3AP298%20%3Fiso%3B%20rdfs%3Alabel%20%3Fnom.%20FILTER%28lang%28%3Fnom%29%3D%22en%22%29%20OPTIONAL%7B%3Fp%20wdt%3AP36%2Frdfs%3Alabel%20%3Fcapitale.%20FILTER%28lang%28%3Fcapitale%29%3D%22en%22%29%7D%20OPTIONAL%7B%3Fp%20wdt%3AP38%2Fwdt%3AP498%20%3Fmonnaie%7D%20OPTIONAL%7B%3Fp%20wdt%3AP47%2Fwdt%3AP298%20%3Fvoisin%7D%7D",
+ "format": "json", "enregistrements": "results.bindings",
+ "licence": {"id": "CC0-1.0", "url": "https://www.wikidata.org/wiki/Wikidata:Licensing"},
+ "acces": {"type": "api", "delai_s": 2},
+ "entites": {"type": "pays", "nom": "nom.value", "identifiants": {"iso3": "iso.value"}},
+ "affirmations": [{"predicat": "capitale", "valeur": "capitale.value"}, {"predicat": "monnaie", "valeur": "monnaie.value"},
+  {"predicat": "frontiere_avec", "objet": {"type": "pays", "identifiants": {"iso3": "voisin.value"}}}]}

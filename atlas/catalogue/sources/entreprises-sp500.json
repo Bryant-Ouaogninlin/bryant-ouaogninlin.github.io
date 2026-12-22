@@ -1,0 +1,5 @@
+{"id": "entreprises-sp500", "nom": "Entreprises du S&P 500 (DataHub, d'après Wikipédia)", "origine": "wikipedia",
+ "url": "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv", "format": "csv",
+ "licence": {"id": "CC-BY-SA-4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/", "attribution": "Wikipedia, List of S&P 500 companies"},
+ "entites": {"type": "entreprise", "nom": "Security", "identifiants": {"sec_cik": "CIK"}},
+ "affirmations": [{"predicat": "secteur", "valeur": "GICS Sector"}, {"predicat": "siege", "valeur": "Headquarters Location"}]}

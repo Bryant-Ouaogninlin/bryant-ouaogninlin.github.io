@@ -1,0 +1,5 @@
+{"id": "population-datahub", "nom": "Population par pays (copie DataHub de la Banque mondiale)", "origine": "banque-mondiale",
+ "url": "https://raw.githubusercontent.com/datasets/population/main/data/population.csv", "format": "csv",
+ "licence": {"id": "ODC-PDDL-1.0", "url": "http://opendatacommons.org/licenses/pddl/"},
+ "entites": {"type": "pays", "nom": "Country Name", "identifiants": {"iso3": "Country Code"}, "seulement_connues": true},
+ "affirmations": [{"predicat": "population", "valeur": "Value", "periode": "Year"}]}

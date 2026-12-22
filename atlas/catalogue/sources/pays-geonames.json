@@ -1,0 +1,7 @@
+{"id": "pays-geonames", "nom": "Capitales GeoNames (via datasets/country-codes)", "origine": "geonames",
+ "url": "https://raw.githubusercontent.com/datasets/country-codes/main/data/country-codes.csv", "format": "csv",
+ "licence": {"id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": "GeoNames, https://www.geonames.org",
+  "note": "Le fichier mélange plusieurs licences : seules les colonnes GeoNames, CLDR (nom) et le code ISO, qui sert de clé, sont archivées. Les colonnes de l'ONU sont exclues."},
+ "conservation": "projection",
+ "entites": {"type": "pays", "nom": "CLDR display name", "identifiants": {"iso3": "ISO3166-1-Alpha-3"}},
+ "affirmations": [{"predicat": "capitale", "valeur": "Capital"}]}

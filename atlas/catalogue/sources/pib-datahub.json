@@ -1,0 +1,5 @@
+{"id": "pib-datahub", "nom": "PIB par pays (copie DataHub de la Banque mondiale)", "origine": "banque-mondiale",
+ "url": "https://raw.githubusercontent.com/datasets/gdp/main/data/gdp.csv", "format": "csv",
+ "licence": {"id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": "Banque mondiale, NY.GDP.MKTP.CD"},
+ "entites": {"type": "pays", "nom": "Country Name", "identifiants": {"iso3": "Country Code"}, "seulement_connues": true},
+ "affirmations": [{"predicat": "pib_usd", "valeur": "Value", "periode": "Year"}]}

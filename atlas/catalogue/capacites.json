@@ -1,0 +1,10 @@
+[
+  {"id": "profil-pays", "nom": "Dresser le profil vérifié d'un pays", "exige": ["traitement:consolidation", "donnees:capitale", "donnees:monnaie", "donnees:population"]},
+  {"id": "vulnerabilite-terrestre", "nom": "Repérer les pays dépendant d'un seul passage terrestre", "exige": ["traitement:graphe", "donnees:frontiere_avec"]},
+  {"id": "prevision-pib", "nom": "Énoncer et vérifier des prévisions de PIB", "exige": ["traitement:series", "donnees:pib_usd"]},
+  {"id": "prospection-secteur", "nom": "Lister des entreprises par secteur et siège", "exige": ["donnees:secteur", "donnees:siege"]},
+  {"id": "verifier-entreprise", "nom": "Vérifier l'existence légale d'une entreprise", "exige": ["traitement:provenance", "donnees:statut"]},
+  {"id": "chaine-controle", "nom": "Remonter la chaîne de contrôle d'un groupe", "exige": ["traitement:graphe", "donnees:controle_par"]},
+  {"id": "risque-fournisseur", "nom": "Repérer les fournisseurs uniques", "exige": ["traitement:graphe", "donnees:fournisseur"]},
+  {"id": "lire-textes", "nom": "Extraire des faits de textes libres (rapports, presse, lois)", "exige": ["traitement:lecture-texte", "traitement:provenance"]}
+]

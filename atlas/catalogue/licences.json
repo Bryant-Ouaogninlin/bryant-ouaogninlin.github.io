@@ -1,0 +1,11 @@
+{
+  "CC0-1.0": {"commercial": true, "redistribution": true, "attribution": false, "partage_identique": false},
+  "ODC-PDDL-1.0": {"commercial": true, "redistribution": true, "attribution": false, "partage_identique": false},
+  "CC-BY-4.0": {"commercial": true, "redistribution": true, "attribution": true, "partage_identique": false},
+  "etalab-2.0": {"commercial": true, "redistribution": true, "attribution": true, "partage_identique": false},
+  "CC-BY-SA-4.0": {"commercial": true, "redistribution": true, "attribution": true, "partage_identique": true},
+  "ODbL-1.0": {"commercial": true, "redistribution": true, "attribution": true, "partage_identique": true},
+  "CC-BY-NC-4.0": {"commercial": false, "redistribution": true, "attribution": true, "partage_identique": false},
+  "accord-ecrit": {"commercial": true, "redistribution": false, "attribution": true, "partage_identique": false, "preuve_requise": true},
+  "donnees-propres": {"commercial": true, "redistribution": true, "attribution": false, "partage_identique": false, "preuve_requise": true}
+}

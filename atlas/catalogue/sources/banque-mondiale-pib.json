@@ -1,0 +1,6 @@
+{"id": "banque-mondiale-pib", "nom": "PIB, API officielle de la Banque mondiale", "origine": "banque-mondiale",
+ "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&per_page=20000", "format": "json", "enregistrements": "1",
+ "licence": {"id": "CC-BY-4.0", "url": "https://datacatalog.worldbank.org/public-licenses", "attribution": "Banque mondiale, NY.GDP.MKTP.CD"},
+ "acces": {"type": "api"}, "autorite_sur": ["pib_usd"],
+ "entites": {"type": "pays", "nom": "country.value", "identifiants": {"iso3": "countryiso3code"}, "seulement_connues": true},
+ "affirmations": [{"predicat": "pib_usd", "valeur": "value", "periode": "date"}]}

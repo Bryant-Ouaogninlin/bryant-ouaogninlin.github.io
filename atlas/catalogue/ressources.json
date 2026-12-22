@@ -1,0 +1,8 @@
+[
+  {"id": "moteur-atlas", "nom": "Moteur Atlas (consolidation, analyse, audit)", "type": "logiciel", "active": true,
+   "fournit": ["traitement:consolidation", "traitement:graphe", "traitement:series", "traitement:provenance"],
+   "conditions": {"acces": "local", "cout": "gratuit"}},
+  {"id": "api-claude", "nom": "API Claude (Anthropic)", "type": "modele", "cle_env": "ANTHROPIC_API_KEY",
+   "fournit": ["traitement:lecture-texte"],
+   "conditions": {"acces": "clé d'API", "cout": "payant à l'usage", "a_ecrire": "un greffon extracteur (voir README)"}}
+]

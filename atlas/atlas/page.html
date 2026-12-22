@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas</title>
+<style>
+:root{--f:#faf8f5;--t:#22201d;--g:#6b655d;--b:#ddd6cc;--c:#fff;--a:#b8460b;--ok:#1d6b3f;--non:#a32020;--info:#5b5750}
+@media(prefers-color-scheme:dark){:root{--f:#191816;--t:#eeeae4;--g:#a8a198;--b:#3a3732;--c:#22201d;--a:#f0905a;--ok:#7bcf9c;--non:#f09090;--info:#b9b2a8}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:960px;padding:24px 16px;background:var(--f);color:var(--t);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.25rem;margin:0 0 4px}h3{font-size:1rem;margin:28px 0 8px}
+form{display:flex;gap:8px;margin:16px 0}input{flex:1;min-width:0;font:inherit;padding:10px;border:1px solid var(--b);border-radius:6px;background:var(--c);color:inherit}
+button{font:inherit;color:var(--a);background:none;border:0;padding:0;cursor:pointer;text-align:left;text-decoration:underline}
+form button{padding:10px 16px;border:1px solid var(--a);border-radius:6px;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:16px}.g{color:var(--g);font-size:.9rem}.t{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--b);vertical-align:top}th{font-size:.85rem;color:var(--g);font-weight:500}
+.etablie,.corroboree,.disponible,.autorisee{color:var(--ok)}.contestee,.refutee,.bloquee,.refusee{color:var(--non)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--c);border:1px solid var(--b);border-radius:6px;padding:12px;font-size:.85rem}
+</style>
+<h1>Atlas</h1>
+<form><input name="q" aria-label="Rechercher une entité" placeholder="Bénin, Apple, iso3:FRA…"><button>Chercher</button></form>
+<nav id="nav"></nav><main id="m" aria-live="polite"></main>
+<script>
+const m=document.getElementById('m');
+const e=(n,t,c)=>{const x=document.createElement(n);if(t!=null)x.textContent=t;if(c)x.className=c;return x};
+const lien=(t,f)=>{const b=e('button',t);b.type='button';b.onclick=f;return b};
+const api=async(r,p={})=>{const j=await(await fetch('/api/'+r+'?'+new URLSearchParams(p))).json();if(j.erreur)throw Error(j.erreur);return j};
+const voir=f=>async()=>{m.replaceChildren(e('p','Chargement…','g'));try{const n=await f();m.replaceChildren(...n)}catch(x){m.replaceChildren(e('p',x.message))}};
+const table=(tetes,lignes)=>{const d=e('div',null,'t'),t=e('table'),h=e('tr');tetes.forEach(x=>h.append(e('th',x)));t.append(h);
+ lignes.forEach(l=>{const r=e('tr');l.forEach(c=>{const d=e('td');d.append(c??'');r.append(d)});t.append(r)});d.append(t);return d};
+const mots={etablie:'établie',contestee:'contestée',information:'information',corroboree:'corroborée',refutee:'réfutée',indeterminee:'indéterminée',non_evaluee:'non évaluée',
+ autorisee:'autorisée',refusee:'refusée',a_examiner:'à examiner',a_reexaminer:'à réexaminer',candidate:'candidate',disponible:'disponible',activable:'activable',bloquee:'bloquée'};
+const st=s=>e('span',mots[s]||s,s);
+const nb=v=>typeof v==='number'?v.toLocaleString('fr-FR',{maximumFractionDigits:2}):String(v);
+const pourquoi=id=>voir(async()=>[e('h3','Provenance de '+id),e('pre',JSON.stringify(await api('pourquoi',{id}),null,2))]);
+const hyp=l=>table(['Hypothèse','Mécanisme','Verdict'],l.map(h=>{const v=e('div');v.append(st(h.verdict),e('div',h.detail,'g'));return[lien(h.enonce,pourquoi(h.id)),h.mecanisme,v]}));
+const fiche=id=>voir(async()=>{const f=await api('fiche',{id}),n=[e('h3'),e('h2',f.nom),e('p',f.type+' · '+f.identifiants.join(' · '),'g'),
+ table(['Fait','Valeur','Nature','Origines',''],f.faits.map(x=>{const v=e('div');const t=nb(x.valeur)+(x.unite?' '+x.unite:'');v.append(x.objet?lien(t,fiche(x.objet)):t);
+  if(x.dissidence.length)v.append(e('div','Autres valeurs : '+x.dissidence.map(nb).join(', '),'g'));
+  return[x.libelle+(x.periode?' ('+x.periode+')':''),v,st(x.statut),x.origines.join(', '),lien('Pourquoi\u00a0?',pourquoi(x.ref))]}))];
+ if(f.relations_entrantes.length)n.push(e('h3','Relations entrantes'),table(['Entité','Relation'],f.relations_entrantes.map(r=>[lien(r.nom,fiche(r.de)),r.libelle])));
+ if(f.hypotheses.length)n.push(e('h3','Hypothèses'),hyp(f.hypotheses));
+ if(f.lacunes.length)n.push(e('h3','Ce qu’on ignore'),table(['Manque','Sources capables d’y répondre'],f.lacunes.map(l=>[l.libelle,l.sources.map(s=>s.id+' ('+mots[s.statut]+')').join(', ')||'aucune connue'])));
+ return n});
+const pages={
+ 'Bilan':async()=>{const b=await api('bilan'),d=o=>Object.entries(o).map(([k,v])=>nb(v)+' '+(mots[k]||k)).join(', ')||'aucune';
+  return[e('h3','Bilan'),table(['Nature','Contenu'],[['Entités',nb(b.entites)],['Information',nb(b.information)+' affirmations, '+nb(b.documents)+' documents'],['Connaissance',d(b.connaissance)],
+  ['Hypothèse',d(b.hypothese)],['Décision',nb(b.decision)],['Résultat',nb(b.resultat)],['Journal',nb(b.operations_au_journal)+' opérations']])]},
+ 'Hypothèses':async()=>{const l=await api('hypotheses'),v=l.slice(0,300);return[e('h3','Hypothèses'),e('p',v.length+' affichées sur '+l.length,'g'),hyp(v)]},
+ 'Capacités':async()=>[e('h3','Capacités'),table(['Capacité','État','Pour l’obtenir'],(await api('capacites')).map(c=>[c.nom,st(c.statut),
+  [...Object.entries(c.a_activer).map(([b,o])=>b+' : '+o.map(x=>x.ressource).join(' ou ')),...c.manque.map(b=>b+' : aucune ressource connue')].join(' ; ')]))],
+ 'Sources':async()=>[e('h3','Sources'),table(['Source','Origine','Licence','Statut'],(await api('sources')).map(s=>[s.nom,s.origine,s.licence.id,st(s.statut)]))]};
+for(const[k,f]of Object.entries(pages))document.getElementById('nav').append(lien(k,voir(f)));
+document.forms[0].onsubmit=x=>{x.preventDefault();const q=x.target.q.value.trim();if(!q)return;voir(async()=>{const l=await api('chercher',{q});
+ return[e('h3',l.length?'Résultats':'Aucun résultat'),table(['Entité','Type'],l.map(r=>[lien(r.nom,fiche(r.id)),r.type]))]})()};
+voir(pages['Bilan'])();
+</script></html>

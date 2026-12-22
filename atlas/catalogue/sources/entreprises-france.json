@@ -1,0 +1,10 @@
+{"id": "entreprises-france", "nom": "Recherche d'entreprises (État français, base Sirene)", "origine": "insee-sirene",
+ "url": "https://recherche-entreprises.api.gouv.fr/search?q={q}&per_page=25", "format": "json", "enregistrements": "results",
+ "licence": {"id": "etalab-2.0", "url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/", "attribution": "Insee, Sirene",
+  "note": "La réponse contient les dirigeants : la projection les écarte avant archivage."},
+ "acces": {"type": "api"}, "autorite_sur": ["statut", "date_creation", "forme_juridique"],
+ "conservation": "projection",
+ "entites": {"type": "entreprise", "nom": "nom_raison_sociale", "identifiants": {"siren": "siren"}},
+ "affirmations": [{"predicat": "statut", "valeur": "etat_administratif"}, {"predicat": "date_creation", "valeur": "date_creation"},
+  {"predicat": "forme_juridique", "valeur": "nature_juridique"}, {"predicat": "secteur", "valeur": "activite_principale"},
+  {"predicat": "siege", "valeur": "siege.libelle_commune"}]}
